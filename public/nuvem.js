@@ -6,9 +6,10 @@ const K='treino-dados',KC='treino-codigo';
 let codigo='',rev=0,pendente=false,enviando=false,nuvemSt='desligada',nuvemEm=null,ult={},ultG='',tEnvia;
 const semM=({m,...r})=>r,VAZIO=JSON.stringify(novoDia());
 const geral=()=>({taf:S.taf,emom:S.emom,P:{...P}});
+const resumoG=()=>JSON.stringify([geral(),S.rec,S.apag||{},S.zerado||0]);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function documento(){const dias={};for(const i in S.dias)if(S.dias[i].m)dias[i]=S.dias[i];return{v:1,dias,rec:S.rec,apag:S.apag||{},geral:geral(),gm:S.gm||0,zerado:S.zerado||0}}
-function marcarBase(){ult={};for(const i in S.dias)if(S.dias[i].m)ult[i]=JSON.stringify(semM(S.dias[i]));ultG=JSON.stringify(geral())+JSON.stringify(S.rec)+JSON.stringify(S.apag||{})}
+function marcarBase(){ult={};for(const i in S.dias)if(S.dias[i].m)ult[i]=JSON.stringify(semM(S.dias[i]));ultG=resumoG()}
 function aplicarDoc(d){S.dias={};for(const i in d.dias||{})S.dias[i]=Object.assign(novoDia(),d.dias[i]);S.rec=d.rec||[];S.apag=d.apag||{};S.gm=d.gm||0;S.zerado=d.zerado||0;
  if(d.geral){S.taf=d.geral.taf||null;S.emom=d.geral.emom||{};for(const k in P)if(typeof d.geral.P?.[k]===typeof P[k])P[k]=d.geral.P[k]}
  aplicarPref();marcarBase()}
@@ -23,7 +24,7 @@ function guardar(){
  if(DEMO)return;let mud=false;const t=Date.now();
  S.rec.forEach(r=>{r.id??=uid();r.m??=t});
  for(const i in S.dias){const s=JSON.stringify(semM(S.dias[i]));if(ult[i]===s||s===VAZIO&&!ult[i])continue;S.dias[i].m=t;ult[i]=s;mud=true}
- const g=JSON.stringify(geral())+JSON.stringify(S.rec)+JSON.stringify(S.apag||{});if(g!==ultG){S.gm=t;ultG=g;mud=true}
+ const g=resumoG();if(g!==ultG){S.gm=t;ultG=g;mud=true}
  if(mud){pendente=true;gravaLocal();clearTimeout(tEnvia);tEnvia=setTimeout(sincronizar,1500)}}
 async function chamar(f,a){
  if(!temNuvem())throw Error('instalar');
