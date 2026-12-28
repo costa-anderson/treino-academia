@@ -16,6 +16,7 @@ App de celular para seguir um plano de treino de 4 semanas para o TAF: academia 
 | `public/motor.js` | Timers, voz, bipe, registros e ações |
 | `public/feed.js` | Telas |
 | `public/config.js` | Configurações |
+| `public/senha.js` | Senha para abrir o app |
 | `public/nuvem.js` | Salva no celular e sincroniza com o Supabase |
 | `supabase/schema.sql` | Tabelas e funções do banco |
 
@@ -27,11 +28,13 @@ Tudo é salvo primeiro no celular. Com a nuvem ligada, vai também para o Supaba
 
 As tabelas são fechadas: a chave pública do app só chama `treino_ler` e `treino_salvar`, que exigem um código de acesso guardado como hash. Os treinos não ficam neste repositório.
 
-Para instalar o banco, rode `supabase/schema.sql` no SQL Editor e defina o código, só com letras minúsculas e números:
+O app pede uma senha ao abrir, que é esse mesmo código. Na primeira vez o banco confere; depois o celular guarda um hash e abre sem internet. A senha tranca a tela, mas não criptografa o que está salvo no aparelho.
+
+Para instalar o banco, rode `supabase/schema.sql` no SQL Editor e defina a senha. Escreva só com letras minúsculas e números, porque o app ignora maiúsculas e símbolos:
 
 ```sql
 insert into public.treino_acesso (id, codigo_hash)
-values (1, extensions.crypt('seucodigo', extensions.gen_salt('bf')))
+values (1, extensions.crypt('suasenha', extensions.gen_salt('bf')))
 on conflict (id) do update set codigo_hash = excluded.codigo_hash;
 ```
 

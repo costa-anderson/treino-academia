@@ -37,20 +37,23 @@ revoke all on public.treino_acesso, public.treino_estado, public.treino_copias, 
 create or replace function public._treino_erro(p_codigo text)
 returns text language plpgsql security definer set search_path = public, extensions as $$
 declare
-  o text := coalesce(nullif(trim(split_part((nullif(current_setting('request.headers', true), '')::json ->> 'x-forwarded-for'), ',', 1)), ''), 'desconhecido');
-  t public.treino_tentativas;
+  hd json := nullif(current_setting('request.headers', true), '')::json;
+  o text := coalesce(nullif(hd ->> 'cf-connecting-ip', ''), nullif(trim(split_part(hd ->> 'x-forwarded-for', ',', 1)), ''), 'desconhecido');
   h text;
 begin
-  select * into t from public.treino_tentativas where origem = o;
-  if found and t.bloqueado_ate > now() then return 'Muitas tentativas erradas. Espere 5 minutos.'; end if;
+  -- 5 erros por endereço, ou 40 no total, param as tentativas por um tempo
+  if exists (select 1 from public.treino_tentativas where origem in (o, '*') and bloqueado_ate > now()) then
+    return 'Muitas tentativas erradas. Espere alguns minutos.';
+  end if;
   select codigo_hash into h from public.treino_acesso where id = 1;
   if h is not null and p_codigo is not null and extensions.crypt(p_codigo, h) = h then
-    delete from public.treino_tentativas where origem = o;
+    delete from public.treino_tentativas where origem in (o, '*');
     return null;
   end if;
-  insert into public.treino_tentativas as x (origem, falhas) values (o, 1)
+  insert into public.treino_tentativas as x (origem, falhas) values (o, 1), ('*', 1)
   on conflict (origem) do update set falhas = x.falhas + 1;
   update public.treino_tentativas set bloqueado_ate = now() + interval '5 minutes', falhas = 0 where origem = o and falhas >= 5;
+  update public.treino_tentativas set bloqueado_ate = now() + interval '15 minutes', falhas = 0 where origem = '*' and falhas >= 40;
   return 'Código incorreto.';
 end $$;
 

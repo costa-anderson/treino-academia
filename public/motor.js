@@ -3,7 +3,7 @@ const V={},ver='feed';
 function render(topo){const t=$('tela'),y=t.scrollTop;
  t.innerHTML=S.aba==='ajustes'?vAjustes():V[S.aba]();$('nav').innerHTML=vNav();t.scrollTop=topo?0:y;guardar()}
 let tAviso;function avisar(m){$('aviso').innerHTML=`<div class="aviso">${esc(m)}</div>`;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').innerHTML='',2600)}
-let tPre;function abertura(forcar){clearTimeout(tPre);if(!P.abre&&forcar!==true)return;const p=$('pre');
+let tPre;function abertura(forcar){clearTimeout(tPre);if((!P.abre||comTrava())&&forcar!==true)return;const p=$('pre');
  p.innerHTML=`<div class="f-abre">${[...Array(28).keys()].map(i=>`<i class="${S.dias[i]?.status?'fe':i===S.hoje?'hj':''}"></i>`).join('')}</div>${P.frase?`<p class="fr">${frase(S.hoje)}</p>`:''}<div class="carga"><i></i></div><small>Dia ${S.hoje+1} de 28. Toque para entrar.</small>`;p.hidden=false;tPre=setTimeout(entrarApp,1200)}
 function entrarApp(){clearTimeout(tPre);$('pre').hidden=true}
 
@@ -128,7 +128,7 @@ const A={
  dia(v){S.dia=+v;render()},sem(v){S.sem=+v;render(1)},abrirdia(v){S.dia=+v;S.aba='hoje';S.gym=false;render(1)},verteste(v){S.teste=v;render()},
  tema(){mudar('tema',escuro()?'light':'dark')},
  ajustes(){fimDesc();S.volta=S.aba==='ajustes'?S.volta:S.aba;S.aba='ajustes';render(1)},sairaj(){S.aba=S.volta||'hoje';render(1)},
- pref(v){const[k,x]=v.split(':');mudar(k,k==='prep'?+x:x)},
+ pref(v){const[k,x]=v.split(':');mudar(k,k==='prep'||k==='trava'?+x:x)},
  liga(k){mudar(k,!P[k]);if(k==='voz')P.voz?falar({n:'Voz ligada',c:'neu'}):window.speechSynthesis?.cancel();if(k==='bipe'||k==='vibra')bip()},
  meta(v){const[k,x]=v.split(':'),p=k==='cor'?50:1;P.metas={...P.metas,[k]:Math.max(p,T[k].meta+x*p)};mudar('metas',P.metas)},
  zerapref(){Object.assign(P,PADRAO());guardarPref();aplicarPref();render(1);avisar('Configurações no padrão.')},
@@ -136,9 +136,7 @@ const A={
  apagarja(){const h=S.hoje,v=S.volta;S=novo();S.hoje=S.dia=h;S.sem=Math.floor(h/7);S.aba='ajustes';S.volta=v;S.zerado=Date.now();ult={};fecharFolha();avisar('Histórico apagado.')},
  taf(){folhaTaf()},salvataf(){const d=$('v_td').value;S.taf=d?{data:d,local:$('v_tl').value.trim()}:null;fecharFolha();avisar(d?'Data do TAF anotada.':'Data apagada.')},
  antes(v){const D=dia(S.dia);D.antes=D.antes===+v?null:+v;render()},
- folhacod(){folha('<h2>Ligar a nuvem</h2><p>Digite o código de acesso. Só precisa uma vez em cada aparelho.</p><label for="v_cod">Código<input id="v_cod" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"></label><p class="alerta oculto" id="v_err" role="alert"></p><button class="cta" data-a="entrarcod">Ligar</button><button class="cta sec" data-a="fecha">Agora não</button>')},
- async entrarcod(){const e=await entrarNuvem($('v_cod').value),x=$('v_err');if(e){if(x){x.textContent=e;x.classList.remove('oculto')}}else{fecharFolha();avisar('Nuvem ligada.')}},
- saircod(){pergunta('Desligar a nuvem?','Os dados continuam neste celular, mas param de ser enviados.','Manter ligada','fecha','Desligar','saircodja')},saircodja(){sairNuvem();fecharFolha()},sincagora(){sincronizar()},escondenuvem(){P.nuvemdepois=true;guardarPref();render()},
+ async sincagora(){if(!codigo)return avisar(textoNuvem());stNuvem('envia');await sincronizar();avisar(textoNuvem()+'.')},trancaja(){trancar()},
  baixar(){const u=URL.createObjectURL(new Blob([JSON.stringify(documento(),null,1)],{type:'application/json'})),a=document.createElement('a'),d=new Date();a.href=u;a.download=`treino-taf-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
  apagasim(id){pend={id};pergunta('Apagar este simulado?','Se ele era o seu recorde, volta a valer o anterior.','Manter','fecha','Apagar','apagasimja')},apagasimja(){S.apag={...S.apag,[pend.id]:Date.now()};S.rec=S.rec.filter(r=>r.id!==pend.id);fecharFolha()},
  /* academia */
