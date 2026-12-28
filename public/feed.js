@@ -36,7 +36,7 @@ function vGym(){
   ${usaCarga(i,k)?`<div class="g-kg"><label for="kg_${k}">${CORPO.test(n)?'Lastro':'Carga'}, em kg<small>${u?'Última vez: '+kg(u):'Primeira vez'}</small></label><button data-a="peso" data-v="${k}:-2.5" aria-label="Menos 2,5 kg">−</button><input id="kg_${k}" data-kg="${k}" type="number" inputmode="decimal" min="0" step="0.5" value="${p||''}" placeholder="0"><button data-a="peso" data-v="${k}:2.5" aria-label="Mais 2,5 kg">+</button></div>`:''}
   <div class="sets">${[...Array(x[1]).keys()].map(s=>{const q=k+'-'+s;return `<button data-a="set" data-v="${q}" aria-pressed="${!!D.sets[q]}" aria-label="Série ${s+1} de ${esc(n)}">${s+1}${D.sets[q]&&D.carga[q]?`<small>${num(D.carga[q])} kg</small>`:''}</button>`}).join('')}</div></section>`}).join('')}`}
 
-const cartaNuvem=()=>DEMO||codigo||P.nuvemdepois?'':'<section class="f-card f-nuv"><h3>Ligue a cópia na nuvem</h3><p>Hoje seus treinos ficam só neste celular. Com o código, eles também vão para o seu Supabase.</p><div><button class="f-pri" data-a="folhacod">Ligar</button><button class="f-sec" data-a="escondenuvem">Depois</button></div></section>';
+const cartaNuvem=()=>DEMO||!temNuvem()||codigo||P.nuvemdepois?'':'<section class="f-card f-nuv"><h3>Ligue a cópia na nuvem</h3><p>Hoje seus treinos ficam só neste celular. Com o código, eles também vão para o seu Supabase.</p><div><button class="f-pri" data-a="folhacod">Ligar</button><button class="f-sec" data-a="escondenuvem">Depois</button></div></section>';
 V.hoje=()=>{
  if(S.gym)return vGym();
  const i=S.dia,o=ordens(i),a=atualDe(i),c=contagem(),D=S.dias[i]||novoDia(),h=fechados().filter(([x])=>x<i).sort((x,y)=>y[0]-x[0]),u=ultimaDor(i);

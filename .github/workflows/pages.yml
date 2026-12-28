@@ -25,6 +25,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Marcar a versão no modo sem internet
         run: sed -i "s/__VERSAO__/${GITHUB_SHA::8}/" public/sw.js
+      - name: Criar o env.js com os segredos do repositório
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          CHAVE: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          test -n "$URL" && test -n "$CHAVE" || { echo "Faltam os segredos SUPABASE_URL e SUPABASE_KEY"; exit 1; }
+          jq -nr --arg url "$URL" --arg chave "$CHAVE" '"window.NUVEM=" + ({url:$url,chave:$chave}|tojson) + ";"' > public/env.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

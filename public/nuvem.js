@@ -1,6 +1,7 @@
 /* Guarda no celular e sincroniza com o Supabase.
    O celular vem primeiro: tudo funciona sem internet e é enviado quando a conexão volta. */
-const NUVEM={url:'https://fmhqvngtbhfbffjqkrsj.supabase.co',chave:'sb_publishable_CRVQ29mbdbK_axifig8shA_l0GHWdFl'};
+/* Endereço e chave vêm do env.js, que não fica no repositório. Sem ele, o app funciona só no celular. */
+const temNuvem=()=>!!window.NUVEM?.url;
 const K='treino-dados',KC='treino-codigo';
 let codigo='',rev=0,pendente=false,enviando=false,nuvemSt='desligada',nuvemEm=null,ult={},ultG='',tEnvia;
 const semM=({m,...r})=>r,VAZIO=JSON.stringify(novoDia());
@@ -25,6 +26,7 @@ function guardar(){
  const g=JSON.stringify(geral())+JSON.stringify(S.rec)+JSON.stringify(S.apag||{});if(g!==ultG){S.gm=t;ultG=g;mud=true}
  if(mud){pendente=true;gravaLocal();clearTimeout(tEnvia);tEnvia=setTimeout(sincronizar,1500)}}
 async function chamar(f,a){
+ if(!temNuvem())throw Error('instalar');
  const r=await fetch(NUVEM.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{'Content-Type':'application/json',apikey:NUVEM.chave},body:JSON.stringify(a)});
  if(!r.ok)throw Error(r.status===404?'instalar':'rede');return r.json()}
 function stNuvem(s){nuvemSt=s;if(s==='ok')nuvemEm=new Date();if(S.aba==='ajustes'&&!$('camada').innerHTML)render()}

@@ -35,6 +35,14 @@ values (1, extensions.crypt('seucodigo', extensions.gen_salt('bf')))
 on conflict (id) do update set codigo_hash = excluded.codigo_hash;
 ```
 
+O endereço e a chave **publishable** do Supabase não ficam no repositório. Cadastre em Settings → Secrets and variables → Actions como `SUPABASE_URL` e `SUPABASE_KEY`: a publicação cria o `public/env.js` com eles. Para rodar no PC, crie esse arquivo à mão:
+
+```js
+window.NUVEM={url:'https://SEU-PROJETO.supabase.co',chave:'sb_publishable_...'};
+```
+
+A chave publishable chega ao navegador de quem abre o site, porque é assim que o app fala com o banco. Quem protege os dados é o código de acesso. Nunca use aqui a chave `service_role` nem a senha do banco.
+
 O banco guarda uma cópia por dia em `treino_copias`, por 60 dias.
 
 ## Publicar

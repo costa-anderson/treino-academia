@@ -1,3 +1,6 @@
 # código de acesso e SQL de instalação: ficam só no PC
 privado/
+# endereço e chave do Supabase: entram na publicação pelos segredos do GitHub
+public/env.js
+.env
 node_modules/
