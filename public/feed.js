@@ -35,10 +35,10 @@ const semana=w=>`<div class="f-sem">${DIAS.map((x,k)=>{const j=w*7+k,st=S.dias[j
 function vGym(){
  const i=S.dia,g=gymDe(i),D=dia(i);
  return `<header class="aj-cab"><button data-a="sairgym" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${g.n}</h1><span class="g-ct">${seriesFeitas(i)} de ${seriesDe(i)} séries</span></header>
- ${edg?'<p class="g-ed">Treino já feito. Mude o peso e as séries com aquele peso mudam junto. Toque numa série para desmarcar.</p>':''}${g.x.map((x,k)=>{const n=nomeEx(i,k),tr=D.troca[k],p=pesoDe(i,k),u=ultimaCarga(n,i),ok=[...Array(x[1]).keys()].every(s=>D.sets[k+'-'+s]);
+ ${edg?'<p class="g-ed">Treino já feito. Mude o peso e as séries com aquele peso mudam junto. Toque numa série para desmarcar.</p>':''}${g.x.map((x,k)=>{const n=nomeEx(i,k),tr=D.troca[k],p=pesoDe(i,k),ok=[...Array(x[1]).keys()].every(s=>D.sets[k+'-'+s]);
   return `<section class="f-card g-ex ${ok?'ok':''}"><div class="g-top"><h3>${esc(n)}</h3><button data-a="troca" data-v="${k}">Trocar</button></div><p class="g-pr"><b>${x[1]} x ${x[2]}</b> descanso ${x[3]}</p><p class="g-de">${execDe(i,k)}</p>
   ${!tr&&EXE[x[0]][1]?`<button class="ritmo" data-a="ritmo" data-v="${k}"><b>${EXE[x[0]][1]}</b><span>${lerCad(x[0])}</span><i>Ritmo</i></button>`:''}
-  ${usaCarga(i,k)?`<div class="g-kg"><label for="kg_${k}">${CORPO.test(n)?'Lastro':'Carga'}, em kg<small>${comoConta(n)}</small><small>${u?'Última vez: '+kg(u):'Primeira vez'}</small></label><button data-a="peso" data-v="${k}:-2.5" aria-label="Menos 2,5 kg">−</button><input id="kg_${k}" data-kg="${k}" type="number" inputmode="decimal" min="0" step="0.5" value="${p||''}" placeholder="0"><button data-a="peso" data-v="${k}:2.5" aria-label="Mais 2,5 kg">+</button></div>`:''}
+  ${usaCarga(i,k)?`<div class="g-kg"><label for="kg_${k}">${CORPO.test(n)?'Lastro':'Carga'}, em kg<small>${comoConta(n)}</small></label><button data-a="peso" data-v="${k}:-2.5" aria-label="Menos 2,5 kg">−</button><input id="kg_${k}" data-kg="${k}" type="number" inputmode="decimal" min="0" step="0.5" value="${p||''}" placeholder="0"><button data-a="peso" data-v="${k}:2.5" aria-label="Mais 2,5 kg">+</button></div><p class="g-ult">${ultimaVez(n,i)}</p>`:''}
   <div class="sets">${[...Array(x[1]).keys()].map(s=>{const q=k+'-'+s;return `<button data-a="set" data-v="${q}" aria-pressed="${!!D.sets[q]}" aria-label="Série ${s+1} de ${esc(n)}">${s+1}${D.sets[q]&&D.carga[q]?`<small>${num(D.carga[q])} kg</small>`:''}</button>`}).join('')}</div>${usaCarga(i,k)&&[...Array(x[1]).keys()].some(s=>D.sets[k+'-'+s])?`<button class="g-cor" data-a="cargas" data-v="${k}">Carga diferente em cada série</button>`:''}</section>`}).join('')}${edg?'<div class="g-fim"><button class="cta" data-a="sairgym">Salvar e voltar</button></div>':''}`}
 
 /* aviso de domingo: fica na tela inicial até marcar que a semana foi revisada */
@@ -46,7 +46,7 @@ const semRevisar=()=>{const w=Math.floor((hojeReal()+1)/7)-1;return w>=0&&w<40&&
 const cartaRev=()=>{const w=semRevisar();return w<0?'':`<section class="f-card f-nuv"><h3>Hora de revisar a semana ${w+1}</h3><p>Copie o resumo e cole na conversa com o Claude para ajustar a próxima semana.</p><div><button class="f-pri" data-a="copiarsem" data-v="${w}">Copiar resumo</button><button class="f-sec" data-a="revisei" data-v="${w}">Já revisei</button></div></section>`};
 /* a semana em texto: cargas, corridas, esforço, lombar e observações */
 function resumoSemana(w){
- const L=[`Revisão do treino TAF, semana ${w+1}, ${dm(w*7)} a ${dm(w*7+6)}.`,'Cargas em kg. Na barra, soma das anilhas dos dois lados, sem o peso da barra. Halteres somados. Esforço de 1 a 10. Lombar de 0 a 10.'];
+ const L=[`Revisão do treino TAF, semana ${w+1}, ${dm(w*7)} a ${dm(w*7+6)}.`,'Cargas em kg. Na barra, soma das anilhas dos dois lados, sem o peso da barra. Barra pronta e halteres, o peso todo. Esforço de 1 a 10. Lombar de 0 a 10.'];
  for(let i=w*7;i<w*7+7&&i<=S.hoje;i++){const D=S.dias[i],g=gymDe(i),es=e=>e?', esforço '+e:'';
   if(!D||JSON.stringify(semM(D))===VAZIO){L.push('',`${DIAS[i%7]}, ${dm(i)}: sem registro.`);continue}
   L.push('',`${DIAS[i%7]}, ${dm(i)}: ${D.status||'ainda aberto'}. ${lomb(D)}${D.antes!=null?', antes do treino '+D.antes:''}.`);

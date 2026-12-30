@@ -267,6 +267,8 @@ body{align-items:center}
 .g-kg label{font-size:15px;font-weight:600}.g-kg small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
 .g-kg button,.g-kg input{height:48px;border-radius:12px;border:1.5px solid var(--linha);background:var(--campo);font-weight:700;font-size:20px;padding:0;text-align:center;width:100%}
 .g-kg button{font-size:24px}
+.g-ult{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--campo);font-size:15px;color:var(--sub)}.g-ult b{color:var(--ink)}
+.timer .g-ult{margin:0 0 4px;padding:0;background:none;color:inherit;text-align:center}.timer .g-ult b{color:inherit}
 .sets button{line-height:1.1}.sets small{display:block;font:600 13px/1.2 "Inter",system-ui,sans-serif;margin-top:2px}
 input[type=number]{appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{appearance:none;margin:0}
 .resumo{background:var(--card);border-radius:12px;padding:2px 14px}.resumo div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--linha);font-size:15px}.resumo div:first-child{border:0}
