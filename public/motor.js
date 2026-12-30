@@ -64,6 +64,13 @@ const kg=(v,nome='')=>v?num(v)+' kg':CORPO.test(nome)?'peso do corpo':'sem carga
 const maxCarga=(i,k)=>Math.max(0,...Object.entries(S.dias[i]?.carga||{}).filter(([q])=>q.startsWith(k+'-')).map(([,v])=>v));
 function ultimaCarga(nome,i){for(let j=i-1;j>=0;j--){const g=gymDe(j);if(!g||!S.dias[j])continue;for(let k=0;k<g.x.length;k++)if(nomeEx(j,k)===nome&&maxCarga(j,k))return maxCarga(j,k)}return 0}
 const pesoDe=(i,k)=>S.dias[i]?.peso[k]??(maxCarga(i,k)||ultimaCarga(nomeEx(i,k),i));
+/* corrigindo uma academia já feita: 'ed' veio da lista do dia, 'dia' veio do diário */
+let edg=null;
+const doEx=(i,k)=>[...Array(exDe(i,k)[1]).keys()].map(z=>k+'-'+z),exFeito=(i,k)=>doEx(i,k).every(q=>S.dias[i]?.sets[q]);
+/* exercício já completo: mudar o peso corrige as séries que estavam com ele; séries com outra carga ficam */
+const grupoPeso=(i,k)=>exFeito(i,k)?doEx(i,k).filter(q=>!S.dias[i].carga[q]||S.dias[i].carga[q]===pesoDe(i,k)):[];
+function mudarPeso(i,k,v,g=grupoPeso(i,k)){const D=dia(i);D.peso[k]=v;g.forEach(q=>D.carga[q]=v)}
+function abrirEdicaoGym(m){edg=m;S.gym=true;render(1)}
 function marcarSerie(i,q,on){const D=dia(i),k=q.split('-')[0];if(on){D.sets[q]=true;if(usaCarga(i,k))D.carga[q]=pesoDe(i,k)}else{delete D.sets[q];delete D.carga[q]}}
 const seriesFeitas=i=>Object.values(S.dias[i]?.sets||{}).filter(Boolean).length;
 const execDe=(i,k)=>S.dias[i]?.troca[k]?`No lugar de ${exDe(i,k)[0].toLowerCase()}. Mesmas séries e reps.`:EXE[exDe(i,k)[0]][0];
@@ -140,11 +147,11 @@ const cartaTaf=()=>S.taf?`<button class="taf" data-a="taf"><b>TAF em ${new Date(
 const simDe=(i,t)=>S.rec.filter(r=>r.i===i&&r.t===t).at(-1);
 function folhaEditar(b,x){const D=dia(S.dia),c=b.r==='cor';x??={v:b.rec?simDe(S.dia,b.r)?.v:D.vals[b.r],t:D.tempo||null};pend={b,ed:1};
  folha(`<h2>${b.n}</h2><p>${DIAS[S.dia%7]}, ${dm(S.dia)}. Corrija e salve.</p>${b.r?`<label for="rVal">${c?'Distância em metros':b.rec?b.r==='bar'?'Reps limpas, sem soltar da barra':'Reps corretas em 1 minuto':'Total de reps, somando as séries'}</label>${passoN('rVal',x.v,c?50:1)}${c&&!b.rec?`<label for="rTmp">Tempo correndo, em minutos</label>${passoN('rTmp',x.t,1)}<p class="nota" id="rRit">${ritmoKm(x.v,x.t)}</p>`:''}${b.tm&&D.tiros?`<p class="nota">Seus tiros: ${D.tiros.t.map(mmss).join(', ')}.</p>`:''}<button class="cta" data-a="salvaed">Salvar</button>`:'<p class="nota">Este treino não tem número para anotar.</p>'}<button class="cta sec" data-a="comecar" data-v="${b.id}">Fazer de novo</button><button class="cta sec" data-a="desfaz">Marcar como não feito</button><button class="cta sec" data-a="fecha">Voltar</button>`,null,true)}
-/* corrigir as cargas de séries já feitas. v: 'dia' volta para a folha do dia, um número mostra só aquele exercício */
+/* carga diferente em cada série de um exercício */
 const temCarga=i=>!!gymDe(i)?.x.some((x,k)=>usaCarga(i,k));
-function folhaCargas(v){const i=S.dia,D=dia(i),so=v!=='dia'&&v!=null&&v!==''?+v:null;pend={cg:v};
- folha(`<h2>Cargas</h2><p>${gymDe(i).n}, ${dm(i)}. Em kg. Ao mudar a 1ª série, as que estão iguais a ela mudam junto.</p>${gymDe(i).x.map((x,k)=>{if(!usaCarga(i,k)||so!=null&&so!==k)return'';const n=nomeEx(i,k),a=D.carga[k+'-0']||'';
-  return`<fieldset><legend>${esc(n)}${CORPO.test(n)?', lastro':''}</legend><div class="cgs">${[...Array(x[1]).keys()].map(z=>`<label>Série ${z+1}<input type="number" inputmode="decimal" min="0" step="0.5" data-cg="${k}-${z}" data-ant="${a}" value="${D.carga[k+'-'+z]||''}" placeholder="0"></label>`).join('')}</div></fieldset>`}).join('')}<p class="nota">Série com carga conta como feita.</p><button class="cta" data-a="salvacg">Salvar cargas</button>${v===''&&!S.gym?'<button class="cta sec" data-a="listagym">Abrir a lista de exercícios</button>':''}<button class="cta sec" data-a="voltacg">Cancelar</button>`,()=>A.salvacg(),true)}
+function folhaCargas(v){const i=S.dia,D=dia(i),so=+v;
+ folha(`<h2>Cargas</h2><p>${gymDe(i).n}, ${dm(i)}. Em kg. Ao mudar a 1ª série, as que estão iguais a ela mudam junto.</p>${gymDe(i).x.map((x,k)=>{if(so!==k)return'';const n=nomeEx(i,k),a=D.carga[k+'-0']||'';
+  return`<fieldset><legend>${esc(n)}${CORPO.test(n)?', lastro':''}</legend><div class="cgs">${[...Array(x[1]).keys()].map(z=>`<label>Série ${z+1}<input type="number" inputmode="decimal" min="0" step="0.5" data-cg="${k}-${z}" data-ant="${a}" value="${D.carga[k+'-'+z]||''}" placeholder="0"></label>`).join('')}</div></fieldset>`}).join('')}<p class="nota">Série com carga conta como feita.</p><button class="cta" data-a="salvacg">Salvar cargas</button><button class="cta sec" data-a="voltacg">Cancelar</button>`,()=>A.salvacg(),true)}
 /* fechar o dia: só os campos dos treinos daquele dia */
 const TIPO=i=>Object.fromEntries(noite(i).map(b=>[b.id,b]));
 const statusAuto=()=>ordens(S.dia).every(x=>x.op||rasc.feito[x.id]||x.par==='lombar')?'Concluído':'Parcial';
@@ -161,10 +168,10 @@ const pergunta=(t,p,s,as,n,an)=>folha(`<h2>${t}</h2><p>${p}</p><button class="ct
 
 /* ---------- ações ---------- */
 const A={
- aba(v){S.aba=v;S.gym=false;fimDesc();if(v==='hoje')S.dia=S.hoje;if(v==='plano')S.sem=Math.floor(S.dia/7);render(1)},
- dia(v){S.dia=+v;render()},sem(v){S.sem=+v;render(1)},abrirdia(v){S.dia=+v;S.aba='hoje';S.gym=false;render(1)},verteste(v){S.teste=v;render()},
+ aba(v){if(edg==='dia')return A.sairgym();edg=null;S.aba=v;S.gym=false;fimDesc();if(v==='hoje')S.dia=S.hoje;if(v==='plano')S.sem=Math.floor(S.dia/7);render(1)},
+ dia(v){S.dia=+v;render()},sem(v){S.sem=+v;render(1)},abrirdia(v){edg=null;S.dia=+v;S.aba='hoje';S.gym=false;render(1)},verteste(v){S.teste=v;render()},
  tema(){mudar('tema',escuro()?'light':'dark')},
- ajustes(){fimDesc();S.volta=S.aba==='ajustes'?S.volta:S.aba;S.aba='ajustes';render(1)},sairaj(){S.aba=S.volta||'hoje';render(1)},
+ ajustes(){if(edg==='dia')return A.sairgym();fimDesc();S.volta=S.aba==='ajustes'?S.volta:S.aba;S.aba='ajustes';render(1)},sairaj(){S.aba=S.volta||'hoje';render(1)},
  pref(v){const[k,x]=v.split(':');mudar(k,k==='prep'||k==='trava'?+x:x)},
  liga(k){mudar(k,!P[k]);if(k==='voz')P.voz?falar({n:'Voz ligada',c:'neu'}):window.speechSynthesis?.cancel();if(k==='bipe'||k==='vibra')bip()},
  meta(v){const[k,x]=v.split(':'),p=k==='cor'?50:1;P.metas={...P.metas,[k]:Math.max(p,T[k].meta+x*p)};mudar('metas',P.metas)},
@@ -177,13 +184,16 @@ const A={
  baixar(){const u=URL.createObjectURL(new Blob([JSON.stringify(documento(),null,1)],{type:'application/json'})),a=document.createElement('a'),d=new Date();a.href=u;a.download=`treino-taf-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
  apagasim(id){pend={id};pergunta('Apagar este simulado?','Se ele era o seu recorde, volta a valer o anterior.','Manter','fecha','Apagar','apagasimja')},apagasimja(){S.apag={...S.apag,[pend.id]:Date.now()};S.rec=S.rec.filter(r=>r.id!==pend.id);fecharFolha()},
  /* academia */
- gym(){S.gym=true;render(1)},listagym(){S.gym=true;A.salvacg();render(1)},sairgym(){S.gym=false;fimDesc();render(1)},
- set(q){const i=S.dia,on=!dia(i).sets[q];marcarSerie(i,q,on);acordarSom();if(!on){fimDesc();return render()}
+ gym(){edg=null;S.gym=true;render(1)},
+ sairgym(){const m=edg,i=S.dia,ok=seriesFeitas(i)>=seriesDe(i);edg=null;S.gym=false;fimDesc();
+  if(m==='ed'&&!ok&&dia(i).status==='Concluído')dia(i).status='Parcial';
+  render(1);if(m==='dia'){rasc.feito.gym=ok;if(!rasc.fixo)rasc.status=statusAuto();folhaDia()}else if(m)avisar('Treino corrigido.')},
+ set(q){const i=S.dia,on=!dia(i).sets[q];marcarSerie(i,q,on);acordarSom();if(!on||edg){fimDesc();return render()}
   if(seriesFeitas(i)>=seriesDe(i)){fimDesc();delete dia(i).parou.gym;render();folhaResultado({id:'gym',n:gymDe(i).n},{})}else{const k=+q.split('-')[0];render();if(P.auto)descansar(exDe(i,k)[4],nomeEx(i,k))}},
- peso(v){const[k,x]=v.split(':'),i=S.dia;dia(i).peso[k]=Math.max(0,pesoDe(i,k)+ +x);crono?pintaExtra():render()},
+ peso(v){const[k,x]=v.split(':'),i=S.dia;mudarPeso(i,k,Math.max(0,pesoDe(i,k)+ +x));crono?pintaExtra():render()},
  troca(k){const i=S.dia,o=exDe(i,k)[0],a=nomeEx(i,k);if(crono)crono.p=true;folha(`<h2>Trocar exercício</h2><p>Mesmas séries, reps e descanso. Vale só para hoje.</p><div class="opcoes">${[o,...ALT[o]].map((n,z)=>`<button data-a="trocaja" data-v="${k}:${z}" aria-pressed="${n===a}"><b>${n}</b>${z?'':'O do seu plano'}</button>`).join('')}</div><button class="cta sec" data-a="fecha">Voltar</button>`)},
  trocaja(v){const[k,z]=v.split(':'),D=dia(S.dia),o=exDe(S.dia,k)[0];if(+z)D.troca[k]=ALT[o][z-1];else delete D.troca[k];delete D.peso[k];fecharFolha()},
- editar(id){fimDesc();id==='gym'?folhaCargas(''):folhaEditar(noite(S.dia).find(b=>b.id===id))},
+ editar(id){fimDesc();id==='gym'?abrirEdicaoGym('ed'):folhaEditar(noite(S.dia).find(b=>b.id===id))},
  salvaed(){lerRes();const{b,v,t}=pend,D=dia(S.dia),i=S.dia;
   if(b.rec){const r=simDe(i,b.r);if((r?.v||0)!==(v||0)){if(r){S.apag={...S.apag,[r.id]:Date.now()};S.rec=S.rec.filter(q=>q!==r)}if(v)S.rec.push({i,t:b.r,v})}}
   else{if(v)D.vals[b.r]=v;else delete D.vals[b.r];if(b.r==='cor')D.tempo=t||0;D.res[b.id]={...D.res[b.id],v:v||0,t:b.r==='cor'?t||0:0,e:D.res[b.id]?.e||null}}
@@ -192,9 +202,9 @@ const A={
  desfazja(){const{b}=pend,D=dia(S.dia),r=b.rec&&simDe(S.dia,b.r);delete D.feito[b.id];delete D.res[b.id];
   if(r){S.apag={...S.apag,[r.id]:Date.now()};S.rec=S.rec.filter(q=>q!==r)}else if(b.r&&!b.rec){delete D.vals[b.r];if(b.r==='cor'){D.tempo=0;delete D.tiros}}
   if(D.status&&!b.op)D.status='Parcial';fecharFolha();avisar('Marcado como não feito.')},
- cargas(v){if(v==='dia')lerDia();fimDesc();folhaCargas(v)},voltacg(){pend.cg==='dia'?folhaDia():fecharFolha()},
- salvacg(){const D=dia(S.dia),d=pend.cg==='dia';document.querySelectorAll('[data-cg]').forEach(e=>{const q=e.dataset.cg,v=Math.max(0,+e.value||0);if(v){D.carga[q]=v;D.sets[q]=true}else if(D.sets[q])D.carga[q]=0;delete D.peso[q.split('-')[0]]});
-  if(d){if(seriesFeitas(S.dia)>=seriesDe(S.dia))rasc.feito.gym=true;if(!rasc.fixo)rasc.status=statusAuto();guardar();folhaDia()}else fecharFolha();avisar('Cargas salvas.')},
+ cargas(v){fimDesc();if(v!=='dia')return folhaCargas(v);lerDia();$('camada').innerHTML='';abrirEdicaoGym('dia')},voltacg(){fecharFolha()},
+ salvacg(){const D=dia(S.dia);document.querySelectorAll('[data-cg]').forEach(e=>{const q=e.dataset.cg,v=Math.max(0,+e.value||0);if(v){D.carga[q]=v;D.sets[q]=true}else if(D.sets[q])D.carga[q]=0;delete D.peso[q.split('-')[0]]});
+  fecharFolha();avisar('Cargas salvas.')},
  ritmo(k){const x=exDe(S.dia,k);abrirTimer({k:'cad',n:x[0],ex:x[0],i:+k,v:maior(x[2]),dica:x[5]})},
  mais15(){desc.r+=15;desc.tot+=15;pintaDesc();midiaMostra()},pulardesc(){fimDesc()},
  /* timer */
