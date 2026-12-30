@@ -176,10 +176,10 @@ nav [aria-current] svg{stroke:var(--ink);fill:var(--ouro)}
 .f-mais i{width:58px;height:58px;border-radius:50%;background:var(--pri);color:var(--npri);display:grid;place-items:center;margin-top:-30px;border:5px solid var(--card)}
 .f-mais{color:var(--ink)!important;position:relative;z-index:2}
 .f-mais i svg{fill:currentColor!important;stroke-linejoin:round}
-.pre-feed{background:#0b57d0;color:#fff;font-family:"Inter",system-ui,sans-serif}
+.pre-feed{--pf:#0b57d0;background:var(--pf);color:#fff;font-family:"Inter",system-ui,sans-serif}
 .pre-feed .fr{font-size:30px;letter-spacing:-.02em}
 .f-abre{display:grid;grid-template-columns:repeat(7,24px);gap:12px}
-.f-abre i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.2)}.f-abre .fe{background:#fff}.f-abre .hj{background:#ffb703}
+.f-abre i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.2)}.f-abre .fe{background:#fff;display:grid;place-items:center}.f-abre svg{width:16px;height:16px;fill:none;stroke:var(--pf);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.f-abre .hj{background:#ffb703}
 
 /* ---- configurações ---- */
 .aj-cab{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:4px;background:var(--card);border-bottom:1px solid var(--linha);padding:6px 16px 6px 6px}
@@ -210,7 +210,7 @@ nav [aria-current] svg{stroke:var(--ink);fill:var(--ouro)}
 .app[data-v=feed][data-cor=laranja]{--pri:light-dark(#c2410c,#ff8f57);--azul:light-dark(#c2410c,#1c1d21);--sel:light-dark(#c2410c,#c2410c)}
 .app[data-v=feed][data-cor=roxo]{--pri:light-dark(#6d3bd1,#b196ff);--azul:light-dark(#6d3bd1,#1c1d21);--sel:light-dark(#6d3bd1,#7c4ce0)}
 .app[data-v=feed][data-cor=grafite]{--pri:light-dark(#26282e,#eceef2);--azul:light-dark(#26282e,#1c1d21);--sel:light-dark(#26282e,#5b5e66)}
-[data-cor=laranja] .pre-feed{background:#c2410c}[data-cor=roxo] .pre-feed{background:#6d3bd1}[data-cor=grafite] .pre-feed{background:#26282e}
+[data-cor=laranja] .pre-feed{--pf:#c2410c}[data-cor=roxo] .pre-feed{--pf:#6d3bd1}[data-cor=grafite] .pre-feed{--pf:#26282e}
 
 @media(min-width:820px){
 body{align-items:center}

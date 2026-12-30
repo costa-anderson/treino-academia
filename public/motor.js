@@ -3,8 +3,10 @@ const V={},ver='feed';
 function render(topo){const t=$('tela'),y=t.scrollTop;
  t.innerHTML=S.aba==='ajustes'?vAjustes():V[S.aba]();$('nav').innerHTML=vNav();t.scrollTop=topo?0:y;guardar()}
 let tAviso;function avisar(m){$('aviso').innerHTML=`<div class="aviso">${esc(m)}</div>`;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').innerHTML='',2600)}
-/* 28 bolinhas: as 4 semanas em que você está */
-const pontos=()=>{const z=Math.floor(S.hoje/28)*28;return[...Array(28).keys()].map(k=>`<i class="${S.dias[z+k]?.status?'fe':z+k===S.hoje?'hj':''}"></i>`).join('')};
+/* dia completo: fechado como concluído, ou tudo feito e ainda não fechado */
+const completo=i=>{const D=S.dias[i];return!!D&&(D.status?D.status==='Concluído':ordens(i).every(x=>x.ok||x.op||x.par==='lombar'))};
+/* 28 bolinhas: as 4 semanas em que você está. Só o dia completo ganha o check */
+const pontos=()=>{const z=Math.floor(S.hoje/28)*28;return[...Array(28).keys()].map(k=>{const i=z+k,c=completo(i);return`<i class="${c?'fe':i===S.hoje?'hj':''}">${c?okSvg:''}</i>`}).join('')};
 let tPre;function abertura(forcar){clearTimeout(tPre);if((!P.abre||comTrava())&&forcar!==true)return;const p=$('pre');
  p.innerHTML=`<div class="f-abre">${pontos()}</div>${P.frase?`<p class="fr">${frase(S.hoje)}</p>`:''}<div class="carga"><i></i></div><small>Dia ${S.hoje+1}${S.hoje<28?' de 28':''}. Toque para entrar.</small>`;p.hidden=false;tPre=setTimeout(entrarApp,1200)}
 function entrarApp(){clearTimeout(tPre);$('pre').hidden=true}

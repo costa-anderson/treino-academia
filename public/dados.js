@@ -180,7 +180,7 @@ function exemplo(ate){
   s.dias[i]=Object.assign(D,{feito:Object.fromEntries(noite(i).map(b=>[b.id,1])),vals:v,tempo:tp,status:parc?'Parcial':'Concluído',dor:dor[i%28],obs:i===3?'Faltou tempo para o sóleo.':d===1?'Agachamento limpo, lombar ok.':''})}
  [[5,'sug',18],[12,'abd',32],[19,'bar',5],[19,'sug',24],[20,'abd',35],[20,'cor',2250]].forEach(([i,t,v])=>{if(i<ate)s.rec.push({i,t,v})});
  return s}
-let S=novo();if(DEMO)S=exemplo(limita(+DEMO));
+let S=novo();
 let crono=null, desc=null, som=null;
 const dia=i=>S.dias[i]??=novoDia();
 const recorde=t=>Math.max(T[t].base,...S.rec.filter(r=>r.t===t).map(r=>r.v));
@@ -188,3 +188,4 @@ const seriesDe=i=>gymDe(i)?.x.reduce((s,x)=>s+x[1],0)||0;
 const lomb=d=>d.dor==null?'Lombar não anotada':`Lombar ${d.dor}/10`;
 const num=n=>Number(n).toLocaleString('pt-BR');
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+if(DEMO)S=exemplo(limita(+DEMO)); // no fim: o exemplo usa as funções acima
