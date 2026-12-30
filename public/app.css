@@ -326,3 +326,8 @@ html,body{height:100dvh;overflow:hidden;background:var(--mesa)}
 
 /* tempo do último tiro, durante a pausa */
 .tiro{text-align:center;font-size:17px;font-weight:600;background:rgba(0,0,0,.2);border-radius:16px;padding:10px 14px;margin-bottom:8px}.tiro b{display:block;font-size:30px;line-height:1.15}
+
+/* editar cargas */
+.cgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cgs label{font-size:14px;font-weight:400;color:var(--sub)}
+.folha .cgs input{text-align:center;font-weight:700;font-size:20px;padding:0 4px;margin-top:4px;color:var(--ink)}
+.cg-ab{margin-top:10px}.g-cor{width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--pri);font-weight:600;font-size:15px}

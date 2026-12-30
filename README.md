@@ -5,6 +5,7 @@ App de celular para seguir um plano de treino de 4 semanas para o TAF: academia 
 - Abre no treino do dia, com iniciar e registro de dor lombar no topo.
 - Tiros com tempo-alvo calculado pelo melhor 12 min, e o tempo de cada um fica salvo.
 - Timers de EMOM, HIIT, tiros e simulado, com voz e bipe, contador de reps e tela sempre acesa.
+- Opção de mostrar o timer na tela bloqueada, como se fosse uma música.
 - Academia com carga por série, cadência guiada, troca de exercício e descanso automático.
 - Recordes de simulado separados do volume de treino e das cargas.
 - Instala na tela inicial e funciona sem internet.

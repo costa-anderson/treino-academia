@@ -1,5 +1,5 @@
 /* Preferências do app e a tela de Configurações. Carrega antes do core.js. */
-const PADRAO=()=>({tema:'auto',cor:'azul',letra:'normal',voz:true,bipe:true,vibra:true,prep:10,auto:true,abre:true,frase:true,dicas:true,hora:'05:00',s4:'aliviar',metas:{},trava:5});
+const PADRAO=()=>({tema:'auto',cor:'azul',letra:'normal',voz:true,bipe:true,vibra:true,prep:10,auto:true,abre:true,frase:true,dicas:true,hora:'05:00',s4:'aliviar',metas:{},trava:5,bloq:false});
 const P=PADRAO(),raiz=document.documentElement,temaBase=raiz.dataset.theme;
 const META0={sug:28,abd:38,bar:6,cor:2600};
 const CORES={azul:'Azul',laranja:'Laranja',roxo:'Roxo',grafite:'Grafite'};
@@ -22,7 +22,7 @@ function vAjustes(){
  ${ver==='feed'?`<div class="aj-lin"><b>Cor do app</b><div class="aj-cores">${Object.entries(CORES).map(([k,n])=>`<button data-a="pref" data-v="cor:${k}" aria-pressed="${P.cor===k}"><i data-c="${k}"></i>${n}</button>`).join('')}</div></div>`:''}
  ${escolha('letra','Tamanho do texto',[['normal','Normal'],['grande','Grande']])}</section>
  <section class="aj"><h2>Som</h2>${chave('voz','Voz','Fala a fase e as reps durante o timer')}${chave('bipe','Bipe','Toca quando muda de fase')}${chave('vibra','Vibração','Funciona no Android. No iPhone o navegador não permite')}</section>
- <section class="aj"><h2>Timer</h2>${escolha('prep','Preparo antes de começar',[[5,'5s'],[10,'10s'],[15,'15s'],[20,'20s']])}${chave('auto','Descanso automático','Na academia, começa ao marcar a série')}</section>
+ <section class="aj"><h2>Timer</h2>${escolha('prep','Preparo antes de começar',[[5,'5s'],[10,'10s'],[15,'15s'],[20,'20s']])}${chave('auto','Descanso automático','Na academia, começa ao marcar a série')}${chave('bloq','Timer na tela bloqueada','Aparece como uma música, com pausar e pular. Pode parar a música de outro app')}</section>
  <section class="aj"><h2>Treino</h2><div class="aj-lin aj-lado"><label for="aj_hora"><b>Horário da academia</b></label><input type="time" id="aj_hora" data-pref="hora" value="${P.hora}"></div>
  ${escolha('s4','Semana 4, de 18 a 24/01',[['aliviar','Aliviar 40%'],['manter','Manter a carga']],P.s4==='manter'?'Repete os números da semana 3. Com a data do TAF anotada, o app alivia sozinho nos 7 dias antes.':'Volume 40% menor. Depois de 24/01 entra a manutenção até a prova.')}
  <button class="aj-ir" data-a="taf"><span><b>Data e local do TAF</b>${S.taf?new Date(S.taf.data+'T12:00').toLocaleDateString('pt-BR')+(S.taf.local?', '+esc(S.taf.local):''):'Saem em 21/01'}</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></section>

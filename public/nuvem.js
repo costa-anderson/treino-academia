@@ -18,6 +18,8 @@ function juntar(a,b){const z=Math.max(a.zerado||0,b.zerado||0),dias={},apag={...
  for(const i of new Set([...Object.keys(a.dias||{}),...Object.keys(b.dias||{})])){const x=a.dias?.[i],y=b.dias?.[i],m=!y||x&&(x.m||0)>=(y.m||0)?x:y;if((m.m||0)>z)dias[i]=m}
  for(const r of [...(b.rec||[]),...(a.rec||[])])if(!apag[r.id]&&(r.m||0)>z)rec.set(r.id,r);
  return{v:1,dias,rec:[...rec.values()].sort((x,y)=>x.m-y.m),apag,geral:g.geral||a.geral||b.geral,gm:Math.max(a.gm||0,b.gm||0),zerado:z}}
+/* o aparelho tem algo mais novo que a nuvem? então precisa enviar */
+const falta=(a,b)=>(a.gm||0)>(b.gm||0)||(a.zerado||0)>(b.zerado||0)||Object.keys(a.dias).some(i=>(a.dias[i].m||0)>(b.dias?.[i]?.m||0))||a.rec.some(r=>!(b.rec||[]).some(x=>x.id===r.id));
 function gravaLocal(){try{localStorage.setItem(K,JSON.stringify({...documento(),rev,pendente}))}catch{avisar('Sem espaço para salvar neste celular.')}}
 /* chamado a cada mudança: compara com o último salvo e só grava o que mudou */
 function guardar(){
@@ -38,7 +40,8 @@ async function sincronizar(){
  if(DEMO||!codigo||enviando)return;enviando=true;let mandando=false;
  try{for(let n=0;n<4;n++){
   if(!pendente){const r=await chamar('treino_ler',{p_codigo:codigo});if(r.erro)throw Error(r.erro);
-   if(r.rev!==rev){if(r.dados?.v)aplicarDoc(juntar(documento(),r.dados));rev=r.rev;gravaLocal();render()}break}
+   let sobe=false;if(r.dados?.v&&(r.rev!==rev||falta(documento(),r.dados))){const j=juntar(documento(),r.dados);sobe=falta(j,r.dados);aplicarDoc(j)}
+   if(r.rev!==rev||sobe){rev=r.rev;pendente=sobe;gravaLocal();render()}if(!sobe)break}
   pendente=false;mandando=true;const r=await chamar('treino_salvar',{p_codigo:codigo,p_dados:documento(),p_rev:rev});
   if(r.erro)throw Error(r.erro);
   mandando=false;
