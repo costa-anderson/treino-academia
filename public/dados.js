@@ -168,7 +168,7 @@ function dicas(i){const s=semDe(i),d=i%7,cama=['Antes de dormir','Deixe roupa, t
 const listaDicas=i=>dicas(i).map(([q,c])=>`<div><b>${q}</b><span>${c}</span></div>`).join('');
 
 /* ---------- estado ---------- */
-const novoDia=()=>({sets:{},feito:{},vals:{},status:null,dor:null,obs:'',antes:null,tempo:0,carga:{},peso:{},troca:{},parou:{},res:{}});
+const novoDia=()=>({sets:{},feito:{},vals:{},status:null,dor:null,obs:'',antes:null,tempo:0,carga:{},peso:{},troca:{},parou:{},res:{},sobra:{}});
 const novo=()=>({hoje:limita(diaReal()),dia:limita(diaReal()),sem:Math.floor(limita(diaReal())/7),aba:'hoje',gym:false,dias:{},rec:[],emom:{},sel:null,taf:null,dicas:false,teste:'sug',apag:{},gm:0,zerado:0});
 function exemplo(ate){
  const s=novo();s.hoje=s.dia=ate;s.sem=Math.floor(ate/7);

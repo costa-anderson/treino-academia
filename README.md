@@ -16,6 +16,7 @@ App de celular para seguir um plano de treino de 4 semanas para o TAF: academia 
 | --- | --- |
 | `public/dados.js` | O plano: exercícios, semanas, dicas e frases |
 | `public/motor.js` | Timers, voz, bipe, registros e ações |
+| `public/carga.js` | Dicas de carga da academia, calculadas com o que foi anotado |
 | `public/feed.js` | Telas |
 | `public/config.js` | Configurações |
 | `public/senha.js` | Senha para abrir o app |

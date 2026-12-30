@@ -1,5 +1,5 @@
 /* Preferências do app e a tela de Configurações. Carrega antes do core.js. */
-const PADRAO=()=>({tema:'auto',cor:'azul',letra:'normal',voz:true,bipe:true,vibra:true,prep:10,auto:true,abre:true,frase:true,dicas:true,hora:'05:00',s4:'aliviar',metas:{},trava:5,bloq:false,rev:-1});
+const PADRAO=()=>({tema:'auto',cor:'azul',letra:'normal',voz:true,bipe:true,vibra:true,prep:10,auto:true,abre:true,frase:true,dicas:true,hora:'05:00',s4:'aliviar',metas:{},trava:5,bloq:false,rev:-1,barra:{}});
 const P=PADRAO(),raiz=document.documentElement,temaBase=raiz.dataset.theme;
 const META0={sug:28,abd:38,bar:6,cor:2600};
 const CORES={azul:'Azul',laranja:'Laranja',roxo:'Roxo',grafite:'Grafite'};

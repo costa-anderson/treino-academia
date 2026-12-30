@@ -60,16 +60,14 @@ const ALT={
  'Thruster com halteres':['Thruster com barra leve','Agachamento e desenvolvimento separados'],'Flexão explosiva ou com pausa':['Flexão com mãos elevadas','Supino leve com halteres'],"Farmer's walk":['Caminhada com kettlebells','Suspensão na barra'],'Abdominal roda ou prancha lateral':['Prancha lateral','Prancha frontal']};
 const SEMCARGA=['Retração escapular na barra','Isometria com queixo acima da barra','Prancha frontal','Dead bug controlado','Flexão explosiva ou com pausa','Abdominal roda ou prancha lateral'],CORPO=/^Barra|^Paralela/;
 const exDe=(i,k)=>gymDe(i).x[k],nomeEx=(i,k)=>S.dias[i]?.troca[k]||exDe(i,k)[0],usaCarga=(i,k)=>!SEMCARGA.includes(exDe(i,k)[0]);
-/* o que entra no número da carga: na barra, só as anilhas dos dois lados, sem a barra */
-const comoConta=n=>CORPO.test(n)||/flexão|elástico|suspensão|no degrau|sem carga|^caminhada lateral/i.test(n)?'Só o peso extra. Sem extra, deixe 0':/^Face pull ou/.test(n)?'Pilha do cabo, ou os dois halteres somados':/^Terra/.test(n)?'Anilhas dos dois lados, sem a barra. Barra pronta ou halteres: o peso todo':/^Panturrilha em pé/.test(n)?'Halteres somados, ou a pilha da máquina':/serrote|swing|halter à frente/i.test(n)?'Peso do halter que você usa':/com halter|halteres|passada|avanço|afundo|farmer|kettlebells|step-up|búlgaro/i.test(n)?'Some os halteres das duas mãos':/com barra|militar|supino fechado/i.test(n)?'Anilhas dos dois lados, sem a barra. Barra pronta: o peso dela':'Tudo o que você move: anilhas ou pilha';
 const kg=(v,nome='')=>v?num(v)+' kg':CORPO.test(nome)?'peso do corpo':'sem carga';
 const maxCarga=(i,k)=>Math.max(0,...Object.entries(S.dias[i]?.carga||{}).filter(([q])=>q.startsWith(k+'-')).map(([,v])=>v));
-function ultimaCarga(nome,i){for(let j=i-1;j>=0;j--){const g=gymDe(j);if(!g||!S.dias[j])continue;for(let k=0;k<g.x.length;k++)if(nomeEx(j,k)===nome&&maxCarga(j,k))return maxCarga(j,k)}return 0}
+function ultimaCarga(nome,i){for(let j=i-1;j>=desdeBarra(nome);j--){const g=gymDe(j);if(!g||!S.dias[j])continue;for(let k=0;k<g.x.length;k++)if(nomeEx(j,k)===nome&&maxCarga(j,k))return maxCarga(j,k)}return 0}
 /* a última vez deste exercício, série por série: vale a mais recente com carga; sem nenhuma, a mais recente feita */
-function ultimaVez(nome,i){let feito='';for(let j=i-1;j>=0;j--){const g=gymDe(j);if(!g||!S.dias[j])continue;for(let k=0;k<g.x.length;k++){if(nomeEx(j,k)!==nome)continue;
+function ultimaVez(nome,i){let feito='';for(let j=i-1;j>=desdeBarra(nome);j--){const g=gymDe(j);if(!g||!S.dias[j])continue;for(let k=0;k<g.x.length;k++){if(nomeEx(j,k)!==nome)continue;
   const c=doEx(j,k).filter(q=>S.dias[j].sets[q]).map(q=>S.dias[j].carga[q]||0);if(!c.length)continue;
   if(c.some(Boolean))return'Última vez, '+dm(j)+': <b>'+(c.every(v=>v===c[0])?num(c[0]):c.map(num).join(' / '))+' kg</b>';
-  feito||='Última vez, '+dm(j)+': <b>'+kg(0,nome)+'</b>'}}return feito||'Primeira vez neste exercício'}
+  feito||='Última vez, '+dm(j)+': <b>'+kg(0,nome)+'</b>'}}return feito||(desdeBarra(nome)?'Primeira vez com este tipo de barra':'Primeira vez neste exercício')}
 const pesoDe=(i,k)=>S.dias[i]?.peso[k]??(maxCarga(i,k)||ultimaCarga(nomeEx(i,k),i));
 /* corrigindo uma academia já feita: 'ed' veio da lista do dia, 'dia' veio do diário */
 let edg=null;
@@ -78,7 +76,7 @@ const doEx=(i,k)=>[...Array(exDe(i,k)[1]).keys()].map(z=>k+'-'+z),exFeito=(i,k)=
 const grupoPeso=(i,k)=>exFeito(i,k)?doEx(i,k).filter(q=>!S.dias[i].carga[q]||S.dias[i].carga[q]===pesoDe(i,k)):[];
 function mudarPeso(i,k,v,g=grupoPeso(i,k)){const D=dia(i);D.peso[k]=v;g.forEach(q=>D.carga[q]=v)}
 function abrirEdicaoGym(m){edg=m;S.gym=true;render(1)}
-function marcarSerie(i,q,on){const D=dia(i),k=q.split('-')[0];if(on){D.sets[q]=true;if(usaCarga(i,k))D.carga[q]=pesoDe(i,k)}else{delete D.sets[q];delete D.carga[q]}}
+function marcarSerie(i,q,on){const D=dia(i),k=q.split('-')[0];if(on){D.sets[q]=true;if(usaCarga(i,k))D.carga[q]=pesoDe(i,k)}else{delete D.sets[q];delete D.carga[q];delete D.sobra[k]}}
 const seriesFeitas=i=>Object.values(S.dias[i]?.sets||{}).filter(Boolean).length;
 const execDe=(i,k)=>S.dias[i]?.troca[k]?`No lugar de ${exDe(i,k)[0].toLowerCase()}. Mesmas séries e reps.`:EXE[exDe(i,k)[0]][0];
 
@@ -108,7 +106,8 @@ const comoFoi=(t,[a,z])=>t<a?`${a-t}s mais rápido que o alvo. Segure o próximo
 function pintaExtra(){const c=crono,x=c.f[c.i],e=$('tX');
  if(contaReps(c.b)&&x.c==='off'){c.reps[x.v]??=c.reps[x.v-1]??menor(c.b.alvo);e.innerHTML=`<div class="conta"><span>Fez quantas?<b>${c.reps.reduce((s,v)=>s+(v||0),0)} no total</b></span><button data-a="conta" data-v="-1" aria-label="Uma a menos">−</button><output>${c.reps[x.v]}</output><button data-a="conta" data-v="1" aria-label="Uma a mais">+</button></div>`}
  else if(c.b.tm&&c.tp.length&&x.c==='off')e.innerHTML=`<p class="tiro"><b>${mmss(c.tp.at(-1))}</b>${comoFoi(c.tp.at(-1),c.b.tm)}</p>`;
- else if(x.set){const n=nomeEx(S.dia,x.ex);e.innerHTML=(usaCarga(S.dia,x.ex)?`<div class="conta"><span>${CORPO.test(n)?'Lastro':'Carga'}<b>${kg(pesoDe(S.dia,x.ex),n)}</b></span><button data-a="peso" data-v="${x.ex}:-2.5" aria-label="Menos 2,5 kg">−</button><output>${num(pesoDe(S.dia,x.ex))}</output><button data-a="peso" data-v="${x.ex}:2.5" aria-label="Mais 2,5 kg">+</button></div><p class="g-ult">${ultimaVez(n,S.dia)}</p>`:'')+`<button class="troca" data-a="troca" data-v="${x.ex}">Trocar exercício</button>`}
+ else if(x.set){const n=nomeEx(S.dia,x.ex);e.innerHTML=(usaCarga(S.dia,x.ex)?`<div class="conta"><span>${CORPO.test(n)?'Lastro':'Carga'}<b>${kg(pesoDe(S.dia,x.ex),n)}</b></span><button data-a="peso" data-v="${x.ex}:-2.5" aria-label="Menos 2,5 kg">−</button><output>${num(pesoDe(S.dia,x.ex))}</output><button data-a="peso" data-v="${x.ex}:2.5" aria-label="Mais 2,5 kg">+</button></div>`:'')+cargaTimer(S.dia,x.ex)}
+ else if(x.c==='off'&&x.ex!=null)e.innerHTML=caixaSobra(S.dia,x.ex);
  else e.innerHTML=''}
 function pintaFase(quieto){const c=crono,x=c.f[c.i],p=c.f[c.i+1],t=$('tm');t.className='timer '+x.c;void t.offsetWidth;if(c.i)t.classList.add('pisca');
  $('tF').textContent=nomeFase(x);$('tA').textContent=x.alvo||'';$('tD').textContent=dicaFase(x);$('tJ').textContent=c.b.k==='cad'?'Série feita':x.bt&&x.s==null?x.bt:p?'Pular':'Terminar';$('tS').textContent=p?'A seguir: '+nomeFase(p).toLowerCase()+(p.alvo&&p.c==='on'&&!/de/.test(p.alvo)?', '+p.alvo:''):'Última parte';if(!quieto)falar({...x,n:nomeFase(x)});midiaMostra();
@@ -139,9 +138,9 @@ const tentarFechar=()=>guarda?guarda():fecharFolha();
 const passoN=(id,v,p)=>`<div class="mm"><button data-a="menos" data-v="${id}:${p}" aria-label="Menos">−</button><input id="${id}" type="number" inputmode="decimal" min="0" value="${v??''}" placeholder="0"><button data-a="mais" data-v="${id}:${p}" aria-label="Mais">+</button></div>`;
 const esforco=v=>`<fieldset><legend>Esforço, de 1 a 10</legend><div class="dor dez">${[...Array(10).keys()].map(x=>`<button data-a="rpe" data-v="${x+1}" aria-pressed="${x+1===v}">${x+1}</button>`).join('')}</div><p class="nota">1 é muito leve. 10 é o seu limite.</p></fieldset>`;
 const ritmoKm=(m,t)=>m>0&&t>0?`Ritmo de ${mmss(Math.round(t*60/(m/1000)))} por km`:'Preencha os dois para ver o ritmo por km.';
-function folhaResultado(b,val){pend={b,...val};const D=dia(S.dia),par=D.parou[b.id],cab=`<h2>${b.n}</h2>${par?`<p class="alerta">${par==='lombar'?'Você parou para proteger a lombar. Isso não conta como falha.':'Bloco encerrado antes do fim.'} Anote só o que fez.</p>`:''}`,fim='<button class="cta" data-a="salvares">Salvar</button><button class="cta sec" data-a="naoanota">Não anotar</button>';
+function folhaResultado(b,val){pend={b,...val};if(b.id==='gym')pend.q??=gymDe(S.dia).x.map((x,k)=>k).filter(k=>perguntaSobra(S.dia,k)&&dia(S.dia).sobra[k]==null);const D=dia(S.dia),par=D.parou[b.id],cab=`<h2>${b.n}</h2>${par?`<p class="alerta">${par==='lombar'?'Você parou para proteger a lombar. Isso não conta como falha.':'Bloco encerrado antes do fim.'} Anote só o que fez.</p>`:''}`,fim='<button class="cta" data-a="salvares">Salvar</button><button class="cta sec" data-a="naoanota">Não anotar</button>';
  if(b.id==='gym'){const g=gymDe(S.dia).x.map((x,k)=>[nomeEx(S.dia,k),maxCarga(S.dia,k)]).filter(([,v])=>v);
-  return folha(`${cab}<p>${seriesFeitas(S.dia)} de ${seriesDe(S.dia)} séries feitas.</p>${g.length?`<div class="resumo">${g.map(([n,v])=>`<div><span>${esc(n)}</span><b>${kg(v)}</b></div>`).join('')}</div>`:''}${esforco(val.e)}${fim}`,A.naoanota,true)}
+  return folha(`${cab}<p>${seriesFeitas(S.dia)} de ${seriesDe(S.dia)} séries feitas.</p>${g.length?`<div class="resumo">${g.map(([n,v])=>`<div><span>${esc(n)}</span><b>${kg(v)}</b></div>`).join('')}</div>`:''}${pend.q.length?`<fieldset class="g-qs"><legend>Na última série, quantas reps ainda dava para fazer?</legend>${pend.q.map(k=>`<p>${esc(nomeEx(S.dia,k))}</p>${botoesSobra(S.dia,k)}`).join('')}</fieldset>`:''}${esforco(val.e)}${fim}`,A.naoanota,true)}
  if(b.r==='cor')return folha(`${cab}<label for="rVal">Distância em metros</label>${passoN('rVal',val.v,50)}${b.rec?`<p class="nota">Recorde ${num(recorde('cor'))} m. Edital ${num(T.cor.ed)} m.</p>`:`<label for="rTmp">Tempo correndo, em minutos</label>${passoN('rTmp',val.t,1)}<p class="nota" id="rRit">${ritmoKm(val.v,val.t)}</p>${b.tm&&D.tiros?`<p class="nota">Seus tiros: ${D.tiros.t.map(mmss).join(', ')}. Alvo ${b.tm.map(mmss).join(' a ')}.</p>`:''}${b.nt?`<p class="nota">${b.nt}</p>`:''}`}${esforco(val.e)}${fim}`,A.naoanota,true);
  folha(`${cab}<label for="rVal">${b.rec?b.r==='bar'?'Reps limpas, sem soltar da barra':'Reps corretas em 1 minuto':'Total de reps, somando as séries'}</label>${passoN('rVal',val.v,1)}<p class="nota">${b.rec?`Vale como recorde. O seu é ${num(recorde(b.r))} e o edital pede ${num(T[b.r].ed)}.`:'Entra no volume de treino. Não conta como recorde.'}</p>${fim}`,A.naoanota,true)}
 const lerRes=()=>{if($('rVal'))pend.v=$('rVal').value===''?null:Math.max(0,+$('rVal').value);if($('rTmp'))pend.t=$('rTmp').value===''?null:Math.max(0,+$('rTmp').value)};
@@ -182,7 +181,7 @@ const A={
  pref(v){const[k,x]=v.split(':');mudar(k,k==='prep'||k==='trava'?+x:x)},
  liga(k){mudar(k,!P[k]);if(k==='voz')P.voz?falar({n:'Voz ligada',c:'neu'}):window.speechSynthesis?.cancel();if(k==='bipe'||k==='vibra')bip()},
  meta(v){const[k,x]=v.split(':'),p=k==='cor'?50:1;P.metas={...P.metas,[k]:Math.max(p,T[k].meta+x*p)};mudar('metas',P.metas)},
- zerapref(){Object.assign(P,PADRAO(),{rev:P.rev});guardarPref();aplicarPref();render(1);avisar('Configurações no padrão.')},
+ zerapref(){Object.assign(P,PADRAO(),{rev:P.rev,barra:P.barra});guardarPref();aplicarPref();render(1);avisar('Configurações no padrão.')},
  apagar(){folha('<h2>Apagar todo o histórico?</h2><p>Treinos, cargas, recordes, diário e a data do TAF somem deste celular e da nuvem. Baixe uma cópia antes, se quiser guardar.</p><button class="cta apaga" data-a="apagarja">Apagar histórico</button><button class="cta sec" data-a="fecha">Cancelar</button>')},
  apagarja(){const h=S.hoje,v=S.volta;S=novo();S.hoje=S.dia=h;S.sem=Math.floor(h/7);S.aba='ajustes';S.volta=v;S.zerado=Date.now();ult={};fecharFolha();avisar('Histórico apagado.')},
  taf(){folhaTaf()},salvataf(){const d=$('v_td').value;S.taf=d?{data:d,local:$('v_tl').value.trim()}:null;fecharFolha();avisar(d?'Data do TAF anotada.':'Data apagada.')},
@@ -204,7 +203,7 @@ const A={
   if(seriesFeitas(i)>=seriesDe(i)){fimDesc();delete dia(i).parou.gym;render();folhaResultado({id:'gym',n:gymDe(i).n},{})}else{const k=+q.split('-')[0];render();if(P.auto)descansar(exDe(i,k)[4],nomeEx(i,k))}},
  peso(v){const[k,x]=v.split(':'),i=S.dia;mudarPeso(i,k,Math.max(0,pesoDe(i,k)+ +x));crono?pintaExtra():render()},
  troca(k){const i=S.dia,o=exDe(i,k)[0],a=nomeEx(i,k);if(crono)crono.p=true;folha(`<h2>Trocar exercício</h2><p>Mesmas séries, reps e descanso. Vale só para hoje.</p><div class="opcoes">${[o,...ALT[o]].map((n,z)=>`<button data-a="trocaja" data-v="${k}:${z}" aria-pressed="${n===a}"><b>${n}</b>${z?'':'O do seu plano'}</button>`).join('')}</div><button class="cta sec" data-a="fecha">Voltar</button>`)},
- trocaja(v){const[k,z]=v.split(':'),D=dia(S.dia),o=exDe(S.dia,k)[0];if(+z)D.troca[k]=ALT[o][z-1];else delete D.troca[k];delete D.peso[k];fecharFolha()},
+ trocaja(v){const[k,z]=v.split(':'),D=dia(S.dia),o=exDe(S.dia,k)[0];if(+z)D.troca[k]=ALT[o][z-1];else delete D.troca[k];delete D.peso[k];delete D.sobra[k];fecharFolha()},
  editar(id){fimDesc();id==='gym'?abrirEdicaoGym('ed'):folhaEditar(noite(S.dia).find(b=>b.id===id))},
  salvaed(){lerRes();const{b,v,t}=pend,D=dia(S.dia),i=S.dia;
   if(b.rec){const r=simDe(i,b.r);if((r?.v||0)!==(v||0)){if(r){S.apag={...S.apag,[r.id]:Date.now()};S.rec=S.rec.filter(q=>q!==r)}if(v)S.rec.push({i,t:b.r,v})}}
@@ -233,7 +232,7 @@ const A={
  dorag(v){dia(S.dia).dor=+v;A.parlomb()},paraja(){terminar('lombar')},
  /* anotar */
  menos(v){A.mais(v.replace(':',':-'))},mais(v){const[id,p]=v.split(':'),i=$(id);i.value=Math.max(0,(+i.value||0)+ +p);if($('rRit')){lerRes();$('rRit').textContent=ritmoKm(pend.v,pend.t)}},
- rpe(v){lerRes();pend.e=+v;folhaResultado(pend.b,{v:pend.v,t:pend.t,e:pend.e})},
+ rpe(v){lerRes();pend.e=+v;refazResultado()},
  salvares(){lerRes();const{b,v,t,e}=pend,D=dia(S.dia),a=D.res[b.id]||{v:D.vals[b.r],t:D.tempo};let m='Anotado.';
   if(b.rec){if(v){const r=recorde(b.r);S.rec.push({i:S.dia,t:b.r,v});m=v>r?`Recorde novo: ${num(v)}. Antes era ${num(r)}.`:'Simulado registrado.'}}
   else if(b.r){D.vals[b.r]=Math.max(0,(D.vals[b.r]||0)+(v||0)-(a.v||0));if(!D.vals[b.r])delete D.vals[b.r];if(b.r==='cor')D.tempo=Math.round(Math.max(0,D.tempo+(t||0)-(a.t||0))*10)/10}
