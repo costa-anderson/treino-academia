@@ -1,8 +1,9 @@
 # Treino TAF
 
-App de celular para seguir um plano de treino de 4 semanas para o TAF: academia de manhã, corrida e exercícios do teste à noite.
+App de celular para seguir um plano de treino de 4 semanas para o TAF: academia de manhã, corrida e exercícios do teste à noite. Depois das 4 semanas, entra a manutenção até a data da prova, com polimento nos 7 dias antes.
 
 - Abre no treino do dia, com iniciar e registro de dor lombar no topo.
+- Tiros com tempo-alvo calculado pelo melhor 12 min, e o tempo de cada um fica salvo.
 - Timers de EMOM, HIIT, tiros e simulado, com voz e bipe, contador de reps e tela sempre acesa.
 - Academia com carga por série, cadência guiada, troca de exercício e descanso automático.
 - Recordes de simulado separados do volume de treino e das cargas.

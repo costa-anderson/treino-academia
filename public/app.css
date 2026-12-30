@@ -323,3 +323,6 @@ html,body{height:100dvh;overflow:hidden;background:var(--mesa)}
 .nuv.ok{color:light-dark(#17803f,#5ee08a)}.nuv.ok .n-ok{display:block}
 .nuv.envia,.nuv.espera{color:light-dark(#b85a00,#ffb168)}.nuv.envia .n-up,.nuv.espera .n-up{display:block}
 .nuv.erro{color:var(--ruim)}.nuv.erro .n-er{display:block}
+
+/* tempo do último tiro, durante a pausa */
+.tiro{text-align:center;font-size:17px;font-weight:600;background:rgba(0,0,0,.2);border-radius:16px;padding:10px 14px;margin-bottom:8px}.tiro b{display:block;font-size:30px;line-height:1.15}

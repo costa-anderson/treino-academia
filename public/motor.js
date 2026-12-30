@@ -3,8 +3,10 @@ const V={},ver='feed';
 function render(topo){const t=$('tela'),y=t.scrollTop;
  t.innerHTML=S.aba==='ajustes'?vAjustes():V[S.aba]();$('nav').innerHTML=vNav();t.scrollTop=topo?0:y;guardar()}
 let tAviso;function avisar(m){$('aviso').innerHTML=`<div class="aviso">${esc(m)}</div>`;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').innerHTML='',2600)}
+/* 28 bolinhas: as 4 semanas em que você está */
+const pontos=()=>{const z=Math.floor(S.hoje/28)*28;return[...Array(28).keys()].map(k=>`<i class="${S.dias[z+k]?.status?'fe':z+k===S.hoje?'hj':''}"></i>`).join('')};
 let tPre;function abertura(forcar){clearTimeout(tPre);if((!P.abre||comTrava())&&forcar!==true)return;const p=$('pre');
- p.innerHTML=`<div class="f-abre">${[...Array(28).keys()].map(i=>`<i class="${S.dias[i]?.status?'fe':i===S.hoje?'hj':''}"></i>`).join('')}</div>${P.frase?`<p class="fr">${frase(S.hoje)}</p>`:''}<div class="carga"><i></i></div><small>Dia ${S.hoje+1} de 28. Toque para entrar.</small>`;p.hidden=false;tPre=setTimeout(entrarApp,1200)}
+ p.innerHTML=`<div class="f-abre">${pontos()}</div>${P.frase?`<p class="fr">${frase(S.hoje)}</p>`:''}<div class="carga"><i></i></div><small>Dia ${S.hoje+1}${S.hoje<28?' de 28':''}. Toque para entrar.</small>`;p.hidden=false;tPre=setTimeout(entrarApp,1200)}
 function entrarApp(){clearTimeout(tPre);$('pre').hidden=true}
 
 /* ---------- lombar ---------- */
@@ -33,14 +35,14 @@ function fimDesc(){if(desc)clearInterval(desc.id);desc=null;$('descanso').innerH
 const ALT={
  'Barra fixa pronada':['Puxada pronada na polia','Barra com elástico'],'Supino reto com barra':['Supino com halteres','Flexão de braço'],'Remada curvada com barra':['Remada com peito apoiado','Remada baixa na polia'],'Desenvolvimento militar em pé':['Desenvolvimento sentado com halteres','Desenvolvimento na máquina'],'Face pull ou crucifixo inverso':['Crucifixo inverso na máquina','Face pull com elástico'],
  'Agachamento livre com barra':['Leg press','Agachamento com halter à frente'],'Terra romeno com barra ou halter':['Mesa flexora','Elevação pélvica'],'Passada com halteres':['Avanço parado','Step-up no banco'],'Panturrilha em pé com halter':['Panturrilha no leg press','Panturrilha no degrau'],'Prancha frontal':['Prancha lateral','Dead bug'],
- 'Barra fixa supinada':['Puxada supinada na polia','Barra supinada com elástico'],'Paralelas, peso do corpo':['Paralela assistida','Supino fechado'],'Remada serrote unilateral':['Remada unilateral na polia','Remada na máquina'],'Dead bug controlado':['Bird dog','Prancha frontal'],
+ 'Retração escapular na barra':['Retração na polia alta','Suspensão na barra'],'Isometria com queixo acima da barra':['Isometria com elástico','Suspensão na barra'],'Barra fixa negativa':['Negativa com elástico','Puxada na polia com descida lenta'],'Paralelas, peso do corpo':['Paralela assistida','Supino fechado'],'Remada serrote unilateral':['Remada unilateral na polia','Remada na máquina'],'Dead bug controlado':['Bird dog','Prancha frontal'],
  'Step-up no banco com halteres':['Avanço alternado','Leg press unilateral'],'Stiff unilateral com halter':['Mesa flexora unilateral','Stiff unilateral sem carga'],'Kettlebell swing ou halter':['Elevação pélvica','Swing com halter leve'],'Panturrilha sentado':['Panturrilha com joelho dobrado','Panturrilha no leg press'],'Agachamento búlgaro ou mini-band':['Afundo parado','Caminhada lateral com mini-band'],
  'Thruster com halteres':['Thruster com barra leve','Agachamento e desenvolvimento separados'],'Flexão explosiva ou com pausa':['Flexão com mãos elevadas','Supino leve com halteres'],"Farmer's walk":['Caminhada com kettlebells','Suspensão na barra'],'Abdominal roda ou prancha lateral':['Prancha lateral','Prancha frontal']};
-const SEMCARGA=['Prancha frontal','Dead bug controlado','Flexão explosiva ou com pausa','Abdominal roda ou prancha lateral'],CORPO=/^Barra|^Paralela/;
-const exDe=(i,k)=>GYM[i%7].x[k],nomeEx=(i,k)=>S.dias[i]?.troca[k]||exDe(i,k)[0],usaCarga=(i,k)=>!SEMCARGA.includes(exDe(i,k)[0]);
+const SEMCARGA=['Retração escapular na barra','Isometria com queixo acima da barra','Prancha frontal','Dead bug controlado','Flexão explosiva ou com pausa','Abdominal roda ou prancha lateral'],CORPO=/^Barra|^Paralela/;
+const exDe=(i,k)=>gymDe(i).x[k],nomeEx=(i,k)=>S.dias[i]?.troca[k]||exDe(i,k)[0],usaCarga=(i,k)=>!SEMCARGA.includes(exDe(i,k)[0]);
 const kg=(v,nome='')=>v?num(v)+' kg':CORPO.test(nome)?'peso do corpo':'sem carga';
 const maxCarga=(i,k)=>Math.max(0,...Object.entries(S.dias[i]?.carga||{}).filter(([q])=>q.startsWith(k+'-')).map(([,v])=>v));
-function ultimaCarga(nome,i){for(let j=i-1;j>=0;j--){const g=GYM[j%7];if(!g||!S.dias[j])continue;for(let k=0;k<g.x.length;k++)if(nomeEx(j,k)===nome&&maxCarga(j,k))return maxCarga(j,k)}return 0}
+function ultimaCarga(nome,i){for(let j=i-1;j>=0;j--){const g=gymDe(j);if(!g||!S.dias[j])continue;for(let k=0;k<g.x.length;k++)if(nomeEx(j,k)===nome&&maxCarga(j,k))return maxCarga(j,k)}return 0}
 const pesoDe=(i,k)=>S.dias[i]?.peso[k]??(maxCarga(i,k)||ultimaCarga(nomeEx(i,k),i));
 function marcarSerie(i,q,on){const D=dia(i),k=q.split('-')[0];if(on){D.sets[q]=true;if(usaCarga(i,k))D.carga[q]=pesoDe(i,k)}else{delete D.sets[q];delete D.carga[q]}}
 const seriesFeitas=i=>Object.values(S.dias[i]?.sets||{}).filter(Boolean).length;
@@ -50,26 +52,28 @@ const execDe=(i,k)=>S.dias[i]?.troca[k]?`No lugar de ${exDe(i,k)[0].toLowerCase(
 const contaReps=b=>(b.k==='emom'||b.k==='tempo')&&b.val&&(b.r==='sug'||b.r==='abd');
 function fases(b){
  const f=[{n:'Prepare-se',s:b.k==='cad'?5:P.prep,c:'neu'}],r=n=>[...Array(n).keys()],at=S.emom[b.id]||b.at,i0=S.dia;
- if(b.k==='cont')f.push({n:b.n,s:b.m*60,c:'on',v:1});
+ if(b.k==='cont'){f.push({n:b.n,s:b.m*60,c:'on',v:1});r(b.str||0).forEach(()=>f.push({n:'Acelere',s:20,c:'on',alvo:'solto, sem dar o máximo'},{n:'Caminhe',s:60,c:'off'}));if(b.str)f.pop()}
  if(b.k==='emom')r(b.m).forEach(i=>f.push({n:'Minuto '+(i+1)+' de '+b.m,s:at,mais:60-at,c:'on',alvo:b.alvo,v:i+1},{n:'Respire',s:60-at,c:'off',alvo:'até virar o minuto',v:i+1}));
  if(b.k==='cad')r(b.v).forEach(i=>passos(b.ex).forEach(q=>f.push({...q,c:q.c==='on'?'on':'neu',alvo:'Rep '+(i+1)+' de '+b.v,v:i+1})));
  if(b.k==='hiit'){f.push({n:'Aquecimento',s:300,c:'neu'});r(b.v).forEach(i=>{f.push({n:'Forte',s:b.on,c:'on',v:i+1,alvo:(i+1)+' de '+b.v});if(i<b.v-1)f.push({n:'Leve',s:b.off,c:'off',v:i+1,alvo:'recupere o fôlego'})});f.push({n:'Volta à calma',s:300,c:'neu'})}
- if(b.k==='dist'){if(b.aq)f.push({n:'Aquecimento',s:300,c:'neu'});r(b.v).forEach(i=>{f.push({n:b.un+' '+(i+1)+' de '+b.v,s:null,c:'on',v:i+1,alvo:b.alvo,bt:b.bt});if(i<b.v-1)f.push({n:b.aq?'Caminhe':'Descanse',s:b.off,c:'off',v:i+1,alvo:'pausa'})});if(b.aq)f.push({n:'Volta à calma',s:300,c:'neu'})}
+ if(b.k==='dist'){if(b.aq){f.push({n:'Aquecimento',s:300,c:'neu',alvo:'trote leve'});r(3).forEach(()=>f.push({n:'Acelere',s:20,c:'neu',alvo:'solto, sem dar o máximo'},{n:'Caminhe',s:40,c:'neu'}))}r(b.v).forEach(i=>{f.push({n:b.v>1?b.un+' '+(i+1)+' de '+b.v:'Valendo',s:null,c:'on',v:i+1,alvo:b.alvo+(b.tm?' em '+b.tm.map(mmss).join(' a '):''),bt:b.bt});if(i<b.v-1)f.push({n:b.aq?'Caminhe':'Descanse',s:b.off,c:'off',v:i+1,alvo:'pausa'})});if(b.aq)f.push({n:'Volta à calma',s:300,c:'neu'})}
  if(b.k==='tempo')r(b.v).forEach(i=>{f.push({n:b.v>1?'Série '+(i+1)+' de '+b.v:'Valendo',s:b.on,c:'on',v:i+1,alvo:b.alvo});if(i<b.v-1)f.push({n:'Descanse',s:b.off,c:'off',v:i+1,alvo:b.off?'pausa':'toque quando estiver pronto',bt:'Próxima série'})});
- if(b.k==='gym'){const D=dia(i0);GYM[i0%7].x.forEach((x,k,l)=>r(x[1]).forEach(z=>{if(D.sets[k+'-'+z])return;
+ if(b.k==='gym'){const D=dia(i0);gymDe(i0).x.forEach((x,k,l)=>r(x[1]).forEach(z=>{if(D.sets[k+'-'+z])return;
   f.push({ex:k,z,s:null,c:'on',set:k+'-'+z,v:k+1,alvo:x[2]+(/[ms]$/.test(x[2])?'':' reps'),bt:'Série feita'},{ex:k,z,n:'Descanse',s:x[4],c:'off',v:k+1,prox:z<x[1]-1?k:l[k+1]?k+1:null})}));f.pop()}
  return f}
 const nomeFase=x=>x.set?nomeEx(S.dia,x.ex):x.n;
 function dicaFase(x){if(x.set)return`Série ${x.z+1} de ${exDe(S.dia,x.ex)[1]}. ${execDe(S.dia,x.ex)}`;if(x.prox!=null)return'Prepare: '+nomeEx(S.dia,x.prox).toLowerCase()+'.';return crono.b.dica||''}
 function abrirTimer(b){
  const f=fases(b);if(f.length<2)return avisar('Todas as séries já estão marcadas.');acordarSom();prenderTela();fimDesc();
- crono={b,f,i:0,r:f[0].s,u:performance.now(),p:false,max:Math.max(...f.map(x=>x.v||0)),ult:null,reps:[],feitas:0};
+ crono={b,f,i:0,r:f[0].s,u:performance.now(),p:false,max:Math.max(...f.map(x=>x.v||0)),ult:null,reps:[],tp:[],feitas:0};
  $('camada').innerHTML=`<div class="timer" id="tm" role="dialog" aria-label="${esc(b.n)}"><div class="topo"><h2>${esc(b.n)}</h2><button class="red vz" data-a="voz" id="tVoz">Voz</button><button class="red vz" data-a="bipe" id="tBip">Bipe</button><button class="red" data-a="sair" aria-label="Encerrar timer">✕</button></div>
  <div class="centro"><div class="fase" id="tF"></div><div class="rel" id="tR"></div><div class="alvo" id="tA"></div><p class="dica" id="tD"></p></div><div id="tX"></div><div class="voltas" id="tV">${crono.max>1?'<i></i>'.repeat(crono.max):''}</div><div class="seguir" id="tS"></div>
  <div class="ctl"><button data-a="pausa" id="tP">Pausar</button><button class="cheio" data-a="pula" id="tJ"></button></div>${b.k==='cad'?'':'<button class="parar" data-a="parlomb">Parar por dor na lombar</button>'}</div>`;
  A.voz(0);A.bipe(0);pintaFase();crono.id=setInterval(tique,100);$('tP').focus()}
+const comoFoi=(t,[a,z])=>t<a?`${a-t}s mais rápido que o alvo. Segure o próximo.`:t>z?`${t-z}s acima do alvo.`:'Dentro do alvo.';
 function pintaExtra(){const c=crono,x=c.f[c.i],e=$('tX');
  if(contaReps(c.b)&&x.c==='off'){c.reps[x.v]??=c.reps[x.v-1]??menor(c.b.alvo);e.innerHTML=`<div class="conta"><span>Fez quantas?<b>${c.reps.reduce((s,v)=>s+(v||0),0)} no total</b></span><button data-a="conta" data-v="-1" aria-label="Uma a menos">−</button><output>${c.reps[x.v]}</output><button data-a="conta" data-v="1" aria-label="Uma a mais">+</button></div>`}
+ else if(c.b.tm&&c.tp.length&&x.c==='off')e.innerHTML=`<p class="tiro"><b>${mmss(c.tp.at(-1))}</b>${comoFoi(c.tp.at(-1),c.b.tm)}</p>`;
  else if(x.set){const n=nomeEx(S.dia,x.ex);e.innerHTML=(usaCarga(S.dia,x.ex)?`<div class="conta"><span>Carga<b>${kg(pesoDe(S.dia,x.ex),n)}</b></span><button data-a="peso" data-v="${x.ex}:-2.5" aria-label="Menos 2,5 kg">−</button><output>${num(pesoDe(S.dia,x.ex))}</output><button data-a="peso" data-v="${x.ex}:2.5" aria-label="Mais 2,5 kg">+</button></div>`:'')+`<button class="troca" data-a="troca" data-v="${x.ex}">Trocar exercício</button>`}
  else e.innerHTML=''}
 function pintaFase(){const c=crono,x=c.f[c.i],p=c.f[c.i+1],t=$('tm');t.className='timer '+x.c;void t.offsetWidth;if(c.i)t.classList.add('pisca');
@@ -79,13 +83,14 @@ function pintaRel(){const c=crono,x=c.f[c.i],q=Math.ceil(Math.max(0,c.r));$('tR'
 function tique(){const c=crono,a=performance.now(),dt=(a-c.u)/1000*(c.b.k==='cad'?1:vel());c.u=a;if(c.p)return;const x=c.f[c.i];
  if(x.s==null){c.r+=dt;pintaRel();return}c.r-=dt;const q=Math.ceil(c.r);if(q<=3&&q>0&&q!==c.ult&&vel()===1&&c.b.k!=='cad'){bip(660,.08);c.ult=q}
  if(c.r<=0)avancar();else pintaRel()}
-function avancar(){const c=crono,x=c.f[c.i];if(x.set){marcarSerie(S.dia,x.set,true);guardar()}if(x.c==='on'&&x.v)c.feitas=x.v;c.i++;c.ult=null;if(c.i>=c.f.length)return terminar();const y=c.f[c.i];c.r=y.s??0;bip(y.c==='on'?1100:560,.3);pintaFase()}
+function avancar(){const c=crono,x=c.f[c.i];if(x.set){marcarSerie(S.dia,x.set,true);guardar()}if(x.c==='on'&&x.v){c.feitas=x.v;if(c.b.tm)c.tp.push(Math.round(c.r))}c.i++;c.ult=null;if(c.i>=c.f.length)return terminar();const y=c.f[c.i];c.r=y.s??0;bip(y.c==='on'?1100:560,.3);pintaFase()}
 function totalReps(c){if(!contaReps(c.b))return null;let s=0,u=menor(c.b.alvo);for(let v=1;v<=c.feitas;v++){u=c.reps[v]??u;s+=u}return s}
 function fecharTimer(){clearInterval(crono.id);window.speechSynthesis?.cancel();soltarTela();crono=null;$('camada').innerHTML='';$('sobre').innerHTML=''}
 function terminar(motivo){const c=crono,b=c.b,D=dia(S.dia),t=totalReps(c),parc=motivo?c.feitas:null;fecharTimer();if(!motivo)bip(1300,.5);
  if(b.k==='cad'){const n=exDe(S.dia,b.i)[1],s=[...Array(n).keys()].find(j=>!D.sets[b.i+'-'+j]);return motivo||s==null?render():A.set(b.i+'-'+s)}
  if(motivo)D.parou[b.id]=motivo;else{delete D.parou[b.id];if(b.id!=='gym')D.feito[b.id]=1}
- if(b.id==='gym'||b.r)folhaResultado(b,{v:b.rec?null:t??(b.k==='dist'&&parc!=null?b.val/b.v*parc:b.val??null),t:b.k==='cont'&&!motivo?b.m:null});else{render();avisar(b.n+(motivo?' interrompido.':' concluído.'))}}
+ if(c.tp.length)D.tiros={m:menor(b.alvo),t:c.tp};
+ if(b.id==='gym'||b.r)folhaResultado(b,{v:b.rec?null:t??(b.k==='dist'&&parc!=null?b.val/b.v*parc:b.val??null),t:b.k==='cont'&&!motivo?b.m:c.tp.length?Math.round(c.tp.reduce((s,x)=>s+x,0)/6)/10:null});else{render();avisar(b.n+(motivo?' interrompido.':' concluído.'))}}
 
 /* ---------- folhas ---------- */
 let guarda=null,pend=null,rasc=null;
@@ -98,10 +103,10 @@ const passoN=(id,v,p)=>`<div class="mm"><button data-a="menos" data-v="${id}:${p
 const esforco=v=>`<fieldset><legend>Esforço, de 1 a 10</legend><div class="dor dez">${[...Array(10).keys()].map(x=>`<button data-a="rpe" data-v="${x+1}" aria-pressed="${x+1===v}">${x+1}</button>`).join('')}</div><p class="nota">1 é muito leve. 10 é o seu limite.</p></fieldset>`;
 const ritmoKm=(m,t)=>m>0&&t>0?`Ritmo de ${mmss(Math.round(t*60/(m/1000)))} por km`:'Preencha os dois para ver o ritmo por km.';
 function folhaResultado(b,val){pend={b,...val};const D=dia(S.dia),par=D.parou[b.id],cab=`<h2>${b.n}</h2>${par?`<p class="alerta">${par==='lombar'?'Você parou para proteger a lombar. Isso não conta como falha.':'Bloco encerrado antes do fim.'} Anote só o que fez.</p>`:''}`,fim='<button class="cta" data-a="salvares">Salvar</button><button class="cta sec" data-a="naoanota">Não anotar</button>';
- if(b.id==='gym'){const g=GYM[S.dia%7].x.map((x,k)=>[nomeEx(S.dia,k),maxCarga(S.dia,k)]).filter(([,v])=>v);
+ if(b.id==='gym'){const g=gymDe(S.dia).x.map((x,k)=>[nomeEx(S.dia,k),maxCarga(S.dia,k)]).filter(([,v])=>v);
   return folha(`${cab}<p>${seriesFeitas(S.dia)} de ${seriesDe(S.dia)} séries feitas.</p>${g.length?`<div class="resumo">${g.map(([n,v])=>`<div><span>${esc(n)}</span><b>${kg(v)}</b></div>`).join('')}</div>`:''}${esforco(val.e)}${fim}`,A.naoanota,true)}
- if(b.r==='cor')return folha(`${cab}<label for="rVal">Distância em metros</label>${passoN('rVal',val.v,50)}${b.rec?`<p class="nota">Recorde ${num(recorde('cor'))} m. Edital ${num(T.cor.ed)} m.</p>`:`<label for="rTmp">Tempo correndo, em minutos</label>${passoN('rTmp',val.t,1)}<p class="nota" id="rRit">${ritmoKm(val.v,val.t)}</p>`}${esforco(val.e)}${fim}`,A.naoanota,true);
- folha(`${cab}<label for="rVal">${b.rec?'Reps corretas em 1 minuto':'Total de reps, somando as séries'}</label>${passoN('rVal',val.v,1)}<p class="nota">${b.rec?`Vale como recorde. O seu é ${num(recorde(b.r))} e o edital pede ${num(T[b.r].ed)}.`:'Entra no volume de treino. Não conta como recorde de 1 minuto.'}</p>${fim}`,A.naoanota,true)}
+ if(b.r==='cor')return folha(`${cab}<label for="rVal">Distância em metros</label>${passoN('rVal',val.v,50)}${b.rec?`<p class="nota">Recorde ${num(recorde('cor'))} m. Edital ${num(T.cor.ed)} m.</p>`:`<label for="rTmp">Tempo correndo, em minutos</label>${passoN('rTmp',val.t,1)}<p class="nota" id="rRit">${ritmoKm(val.v,val.t)}</p>${b.tm&&D.tiros?`<p class="nota">Seus tiros: ${D.tiros.t.map(mmss).join(', ')}. Alvo ${b.tm.map(mmss).join(' a ')}.</p>`:''}${b.nt?`<p class="nota">${b.nt}</p>`:''}`}${esforco(val.e)}${fim}`,A.naoanota,true);
+ folha(`${cab}<label for="rVal">${b.rec?b.r==='bar'?'Reps limpas, sem soltar da barra':'Reps corretas em 1 minuto':'Total de reps, somando as séries'}</label>${passoN('rVal',val.v,1)}<p class="nota">${b.rec?`Vale como recorde. O seu é ${num(recorde(b.r))} e o edital pede ${num(T[b.r].ed)}.`:'Entra no volume de treino. Não conta como recorde.'}</p>${fim}`,A.naoanota,true)}
 const lerRes=()=>{if($('rVal'))pend.v=$('rVal').value===''?null:Math.max(0,+$('rVal').value);if($('rTmp'))pend.t=$('rTmp').value===''?null:Math.max(0,+$('rTmp').value)};
 function folhaSimulado(t='sug'){pend={sim:t};folha(`<h2>Registrar simulado</h2><div class="seg">${Object.keys(T).map(k=>`<button data-a="simt" data-v="${k}" aria-pressed="${k===t}">${{sug:'Sugado',abd:'Abdom.',bar:'Barra',cor:'Corrida'}[k]}</button>`).join('')}</div>${passoN('rVal',recorde(t),t==='cor'?50:1)}<p class="nota">${T[t].n}, ${T[t].u}. Edital ${num(T[t].ed)}, sua meta ${num(T[t].meta)}.</p><button class="cta" data-a="salvasim">Salvar</button><button class="cta sec" data-a="fecha">Cancelar</button>`)}
 function folhaEmom(b){const at=S.emom[b.id]||b.at;pend=b;
@@ -142,14 +147,14 @@ const A={
  /* academia */
  gym(){S.gym=true;render(1)},sairgym(){S.gym=false;fimDesc();render(1)},
  set(q){const i=S.dia,on=!dia(i).sets[q];marcarSerie(i,q,on);acordarSom();if(!on){fimDesc();return render()}
-  if(seriesFeitas(i)>=seriesDe(i)){fimDesc();delete dia(i).parou.gym;render();folhaResultado({id:'gym',n:GYM[i%7].n},{})}else{const k=+q.split('-')[0];render();if(P.auto)descansar(exDe(i,k)[4],nomeEx(i,k))}},
+  if(seriesFeitas(i)>=seriesDe(i)){fimDesc();delete dia(i).parou.gym;render();folhaResultado({id:'gym',n:gymDe(i).n},{})}else{const k=+q.split('-')[0];render();if(P.auto)descansar(exDe(i,k)[4],nomeEx(i,k))}},
  peso(v){const[k,x]=v.split(':'),i=S.dia;dia(i).peso[k]=Math.max(0,pesoDe(i,k)+ +x);crono?pintaExtra():render()},
  troca(k){const i=S.dia,o=exDe(i,k)[0],a=nomeEx(i,k);if(crono)crono.p=true;folha(`<h2>Trocar exercício</h2><p>Mesmas séries, reps e descanso. Vale só para hoje.</p><div class="opcoes">${[o,...ALT[o]].map((n,z)=>`<button data-a="trocaja" data-v="${k}:${z}" aria-pressed="${n===a}"><b>${n}</b>${z?'':'O do seu plano'}</button>`).join('')}</div><button class="cta sec" data-a="fecha">Voltar</button>`)},
  trocaja(v){const[k,z]=v.split(':'),D=dia(S.dia),o=exDe(S.dia,k)[0];if(+z)D.troca[k]=ALT[o][z-1];else delete D.troca[k];delete D.peso[k];fecharFolha()},
  ritmo(k){const x=exDe(S.dia,k);abrirTimer({k:'cad',n:x[0],ex:x[0],i:+k,v:maior(x[2]),dica:x[5]})},
  mais15(){desc.r+=15;pintaDesc()},pulardesc(){fimDesc()},
  /* timer */
- comecar(v){v==='gym'?abrirTimer({id:'gym',k:'gym',n:GYM[S.dia%7].n}):A.bloco(v)},
+ comecar(v){v==='gym'?abrirTimer({id:'gym',k:'gym',n:gymDe(S.dia).n}):A.bloco(v)},
  bloco(v){const b=noite(S.dia).find(x=>x.id===v);b.k==='emom'?folhaEmom(b):abrirTimer(b)},
  emt(v){const b=pend;S.emom[b.id]=Math.min(50,Math.max(10,(S.emom[b.id]||b.at)+ +v));folhaEmom(b)},emgo(){const b=pend;$('camada').innerHTML='';abrirTimer(b)},
  voz(v){if(v!==0){P.voz=!P.voz;guardarPref()}$('tVoz').setAttribute('aria-pressed',P.voz);$('tVoz').setAttribute('aria-label',P.voz?'Desligar a voz':'Ligar a voz');if(!P.voz)window.speechSynthesis?.cancel()},
@@ -165,7 +170,7 @@ const A={
  rpe(v){lerRes();pend.e=+v;folhaResultado(pend.b,{v:pend.v,t:pend.t,e:pend.e})},
  salvares(){lerRes();const{b,v,t,e}=pend,D=dia(S.dia),a=D.res[b.id]||{};let m='Anotado.';
   if(b.rec){if(v){const r=recorde(b.r);S.rec.push({i:S.dia,t:b.r,v});m=v>r?`Recorde novo: ${num(v)}. Antes era ${num(r)}.`:'Simulado registrado.'}}
-  else if(b.r){D.vals[b.r]=Math.max(0,(D.vals[b.r]||0)+(v||0)-(a.v||0));if(!D.vals[b.r])delete D.vals[b.r];if(b.r==='cor')D.tempo=Math.max(0,D.tempo+(t||0)-(a.t||0))}
+  else if(b.r){D.vals[b.r]=Math.max(0,(D.vals[b.r]||0)+(v||0)-(a.v||0));if(!D.vals[b.r])delete D.vals[b.r];if(b.r==='cor')D.tempo=Math.round(Math.max(0,D.tempo+(t||0)-(a.t||0))*10)/10}
   D.res[b.id]={v:v||0,t:t||0,e:e||null};fecharFolha();avisar(m)},
  naoanota(){lerRes();pergunta('Sair sem anotar?','O treino continua marcado, mas sem número no seu progresso.','Voltar e anotar','voltares','Sair sem anotar','descarta')},
  voltares(){folhaResultado(pend.b,pend)},descarta(){fecharFolha()},
@@ -177,6 +182,6 @@ const A={
  voltadia(){folhaDia()},
  salvadia(){lerDia();if(rasc.dor==null)return pergunta('Fechar sem anotar a lombar?','É a dor de cada dia que mostra se ela está subindo.','Anotar a lombar','voltadia','Fechar sem anotar','gravadia');A.gravadia()},
  gravadia(){const{status,dor,vals,tempo,obs,feito}=rasc,D=dia(S.dia),B=TIPO(S.dia);Object.assign(D,{status,dor,vals,obs,tempo:+tempo||0});
-  for(const k in feito){if(k==='gym'){if(feito.gym)GYM[S.dia%7].x.forEach((x,e)=>{for(let z=0;z<x[1];z++)D.sets[e+'-'+z]=true})}else if(feito[k]){D.feito[k]=1;delete D.parou[k]}else delete D.feito[k]}
+  for(const k in feito){if(k==='gym'){if(feito.gym)gymDe(S.dia).x.forEach((x,e)=>{for(let z=0;z<x[1];z++)D.sets[e+'-'+z]=true})}else if(feito[k]){D.feito[k]=1;delete D.parou[k]}else delete D.feito[k]}
   for(const k in D.vals)if(!D.vals[k])delete D.vals[k];
 fecharFolha();avisar('Dia salvo no diário.')}};
