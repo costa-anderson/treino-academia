@@ -8,6 +8,11 @@ function ordens(i){
  noite(i).forEach(b=>{const st=b.k==='emom'?[['Minutos',b.m],['Por minuto',b.alvo.replace(' reps','')]]:b.k==='hiit'?[['Tiros',b.v],['Forte','60s'],['Leve',b.off+'s']]:b.k==='dist'?[[b.un==='Tiro'?'Tiros':'Séries',b.v],[b.un==='Tiro'?'Distância':'Reps',b.rec?'Máximo':b.alvo.replace(' reps','')],...(b.tm?[['Alvo',b.tm.map(mmss).join(' a ')]]:b.off?[['Pausa',b.off+'s']]:[])]:b.k==='tempo'?[[b.v>1?'Séries':'Valendo',b.v>1?b.v:'1 min'],...(b.v>1?[['Duração',b.on+'s']]:[]),...(b.off?[['Pausa',b.off+'s']]:[])]:[['Duração',b.m+' min']];
   o.push({id:b.id,tipo:/^(sol|mob)$/.test(b.id)?'solto':b.q==='Corrida'?'run':'taf',n:b.n,p:b.dica||b.p,q:b.op?'Noite, opcional':'Noite',ok:!!D.feito[b.id],par:D.parou[b.id],op:b.op,st})});
  return o}
+/* o que já está anotado num treino feito, para aparecer na lista */
+function feitoTxt(i,id){const D=S.dias[i]||novoDia(),b=noite(i).find(x=>x.id===id);
+ if(id==='gym'){const n=[...Array(gymDe(i).x.length).keys()].filter(k=>maxCarga(i,k)).length;return n?`Feito. Carga em ${n} exercício${n>1?'s':''}`:'Feito. Sem carga anotada'}
+ if(!b?.r)return'Feito';
+ const v=b.rec?simDe(i,b.r)?.v:D.vals[b.r];return v?`Feito. ${num(v)} ${b.r==='cor'?'m'+(!b.rec&&D.tempo?' em '+num(D.tempo)+' min':''):'reps'}`:'Feito. Sem número anotado'}
 const atualDe=i=>ordens(i).find(x=>!x.ok&&!x.op&&!x.par)||null;
 const fechados=()=>Object.entries(S.dias).filter(([,d])=>d.status).map(([i,d])=>[+i,d]);
 const volSemana=(w,k)=>fechados().filter(([i])=>Math.floor(i/7)===w).reduce((s,[,d])=>s+(+d.vals[k]||0),0);
@@ -44,7 +49,7 @@ V.hoje=()=>{
   <button class="f-pri g" data-a="comecar" data-v="${a.id}">${a.meio?'Continuar':'Iniciar'}</button>${a.id==='gym'?'<button class="f-sec" data-a="gym">Ver exercícios e cargas</button>':''}`:`<h2>${D.status?'Dia fechado':'Treinos do dia feitos'}</h2><p class="f-obs">${D.status?D.status+'. '+lomb(D)+'.':'Falta anotar como a lombar respondeu.'}</p><button class="f-pri g" data-a="fechar">${D.status?'Editar o dia':'Fechar o dia'}</button>`}
   <div class="f-lomb"><p><b>Lombar agora</b>${u!=null?'Último registro: '+u:'Toque para marcar'}</p>${linhaDor('antes',D.antes)}${caixaDor(D.dor??D.antes,i)}</div></section>
  ${cartaTaf()}<section class="f-card">${P.frase?`<p class="f-frase">${frase(i)}</p>`:''}${semana(Math.floor(i/7))}<p class="f-cont"><b>${c[0]}</b> ${c[1]}</p></section>
- <section class="f-card f-lista">${a&&o.length<2?'':`<h3>${a?i===S.hoje?'Também hoje':'Também neste dia':'Treinos feitos'}</h3>`}${o.filter(x=>x!==a&&x.id!==a?.id).map(x=>`<div>${ico(x.tipo,x.ok?'ok':'')}<span><b>${x.n}</b>${x.ok?'Feito':x.par?x.par==='lombar'?'Parou para proteger a lombar':'Interrompido':x.q}</span><button data-a="${x.ok&&x.id==='gym'?'cargas':'comecar'}" data-v="${x.ok&&x.id==='gym'?'':x.id}">${x.ok?x.id==='gym'?'Cargas':'Repetir':x.meio||x.par?'Retomar':'Iniciar'}</button></div>`).join('')}<button class="f-sec" data-a="fechar">${D.status?'Editar o diário do dia':'Fechar o dia'}</button></section>
+ <section class="f-card f-lista">${a&&o.length<2?'':`<h3>${a?i===S.hoje?'Também hoje':'Também neste dia':'Treinos feitos'}</h3>`}${o.filter(x=>x!==a&&x.id!==a?.id).map(x=>x.ok?`<button class="f-ed" data-a="editar" data-v="${x.id}">${ico(x.tipo,'ok')}<span><b>${x.n}</b>${feitoTxt(i,x.id)}</span><em>Editar</em></button>`:`<div>${ico(x.tipo)}<span><b>${x.n}</b>${x.par?x.par==='lombar'?'Parou para proteger a lombar':'Interrompido':x.q}</span><button data-a="comecar" data-v="${x.id}">${x.meio||x.par?'Retomar':'Iniciar'}</button></div>`).join('')}<button class="f-sec" data-a="fechar">${D.status?'Editar o diário do dia':'Fechar o dia'}</button></section>
  ${P.dicas?`<section class="f-card f-dicas"><h3>O que fazer hoje e como</h3>${listaDicas(i)}</section>`:''}
  ${h.length?`<h2 class="f-tit">Suas atividades<small>Mais recentes primeiro</small></h2>${h.slice(0,6).map(([x,q])=>atividade(x,q)).join('')}`:''}`};
 V.plano=()=>{

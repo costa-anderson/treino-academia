@@ -136,11 +136,15 @@ function folhaEmom(b){const at=S.emom[b.id]||b.at;pend=b;
  folha(`<h2>${b.n}</h2><p>Meta de ${b.alvo} em cada minuto. Quanto tempo você quer para fazer?</p><div class="mm"><button data-a="emt" data-v="-5" aria-label="Menos 5 segundos">−</button><output class="emt">${at}s</output><button data-a="emt" data-v="5" aria-label="Mais 5 segundos">+</button></div><div class="ed" aria-hidden="true"><i style="flex:${at}">${at}s fazendo</i><i style="flex:${60-at}">${60-at}s de descanso</i></div><p class="nota">Sugerido: ${b.at}s. ${at>40?'Sobra pouco descanso. Se precisar de mais de 40s, diminua as reps.':'No descanso, confirme quantas fez.'}</p><button class="cta" data-a="emgo">Começar</button><button class="cta sec" data-a="fecha">Voltar</button>`)}
 function folhaTaf(){folha(`<h2>Data e local do TAF</h2><p>Saem em 21/01. Quando tiver, anote aqui e a contagem passa a valer para a prova.</p><label for="v_td">Dia da prova<input id="v_td" type="date" value="${S.taf?.data||''}"></label><label for="v_tl">Local<input id="v_tl" type="text" value="${esc(S.taf?.local||'')}"></label><button class="cta" data-a="salvataf">Salvar</button><button class="cta sec" data-a="fecha">Voltar</button>`)}
 const cartaTaf=()=>S.taf?`<button class="taf" data-a="taf"><b>TAF em ${new Date(S.taf.data+'T12:00').toLocaleDateString('pt-BR')}</b><span>${esc(S.taf.local||'Local não anotado')}</span></button>`:S.hoje>=EDITAL?'<button class="taf" data-a="taf"><b>Já saiu a data do TAF?</b><span>Anote o dia e o local para ajustar a contagem</span></button>':'';
+/* editar um treino já feito: mostra o que está anotado no dia */
+const simDe=(i,t)=>S.rec.filter(r=>r.i===i&&r.t===t).at(-1);
+function folhaEditar(b,x){const D=dia(S.dia),c=b.r==='cor';x??={v:b.rec?simDe(S.dia,b.r)?.v:D.vals[b.r],t:D.tempo||null};pend={b,ed:1};
+ folha(`<h2>${b.n}</h2><p>${DIAS[S.dia%7]}, ${dm(S.dia)}. Corrija e salve.</p>${b.r?`<label for="rVal">${c?'Distância em metros':b.rec?b.r==='bar'?'Reps limpas, sem soltar da barra':'Reps corretas em 1 minuto':'Total de reps, somando as séries'}</label>${passoN('rVal',x.v,c?50:1)}${c&&!b.rec?`<label for="rTmp">Tempo correndo, em minutos</label>${passoN('rTmp',x.t,1)}<p class="nota" id="rRit">${ritmoKm(x.v,x.t)}</p>`:''}${b.tm&&D.tiros?`<p class="nota">Seus tiros: ${D.tiros.t.map(mmss).join(', ')}.</p>`:''}<button class="cta" data-a="salvaed">Salvar</button>`:'<p class="nota">Este treino não tem número para anotar.</p>'}<button class="cta sec" data-a="comecar" data-v="${b.id}">Fazer de novo</button><button class="cta sec" data-a="desfaz">Marcar como não feito</button><button class="cta sec" data-a="fecha">Voltar</button>`,null,true)}
 /* corrigir as cargas de séries já feitas. v: 'dia' volta para a folha do dia, um número mostra só aquele exercício */
 const temCarga=i=>!!gymDe(i)?.x.some((x,k)=>usaCarga(i,k));
 function folhaCargas(v){const i=S.dia,D=dia(i),so=v!=='dia'&&v!=null&&v!==''?+v:null;pend={cg:v};
  folha(`<h2>Cargas</h2><p>${gymDe(i).n}, ${dm(i)}. Em kg. Ao mudar a 1ª série, as que estão iguais a ela mudam junto.</p>${gymDe(i).x.map((x,k)=>{if(!usaCarga(i,k)||so!=null&&so!==k)return'';const n=nomeEx(i,k),a=D.carga[k+'-0']||'';
-  return`<fieldset><legend>${esc(n)}${CORPO.test(n)?', lastro':''}</legend><div class="cgs">${[...Array(x[1]).keys()].map(z=>`<label>Série ${z+1}<input type="number" inputmode="decimal" min="0" step="0.5" data-cg="${k}-${z}" data-ant="${a}" value="${D.carga[k+'-'+z]||''}" placeholder="0"></label>`).join('')}</div></fieldset>`}).join('')}<p class="nota">Série com carga conta como feita.</p><button class="cta" data-a="salvacg">Salvar cargas</button><button class="cta sec" data-a="voltacg">Cancelar</button>`,()=>A.salvacg(),true)}
+  return`<fieldset><legend>${esc(n)}${CORPO.test(n)?', lastro':''}</legend><div class="cgs">${[...Array(x[1]).keys()].map(z=>`<label>Série ${z+1}<input type="number" inputmode="decimal" min="0" step="0.5" data-cg="${k}-${z}" data-ant="${a}" value="${D.carga[k+'-'+z]||''}" placeholder="0"></label>`).join('')}</div></fieldset>`}).join('')}<p class="nota">Série com carga conta como feita.</p><button class="cta" data-a="salvacg">Salvar cargas</button>${v===''&&!S.gym?'<button class="cta sec" data-a="listagym">Abrir a lista de exercícios</button>':''}<button class="cta sec" data-a="voltacg">Cancelar</button>`,()=>A.salvacg(),true)}
 /* fechar o dia: só os campos dos treinos daquele dia */
 const TIPO=i=>Object.fromEntries(noite(i).map(b=>[b.id,b]));
 const statusAuto=()=>ordens(S.dia).every(x=>x.op||rasc.feito[x.id]||x.par==='lombar')?'Concluído':'Parcial';
@@ -173,19 +177,28 @@ const A={
  baixar(){const u=URL.createObjectURL(new Blob([JSON.stringify(documento(),null,1)],{type:'application/json'})),a=document.createElement('a'),d=new Date();a.href=u;a.download=`treino-taf-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
  apagasim(id){pend={id};pergunta('Apagar este simulado?','Se ele era o seu recorde, volta a valer o anterior.','Manter','fecha','Apagar','apagasimja')},apagasimja(){S.apag={...S.apag,[pend.id]:Date.now()};S.rec=S.rec.filter(r=>r.id!==pend.id);fecharFolha()},
  /* academia */
- gym(){S.gym=true;render(1)},sairgym(){S.gym=false;fimDesc();render(1)},
+ gym(){S.gym=true;render(1)},listagym(){S.gym=true;A.salvacg();render(1)},sairgym(){S.gym=false;fimDesc();render(1)},
  set(q){const i=S.dia,on=!dia(i).sets[q];marcarSerie(i,q,on);acordarSom();if(!on){fimDesc();return render()}
   if(seriesFeitas(i)>=seriesDe(i)){fimDesc();delete dia(i).parou.gym;render();folhaResultado({id:'gym',n:gymDe(i).n},{})}else{const k=+q.split('-')[0];render();if(P.auto)descansar(exDe(i,k)[4],nomeEx(i,k))}},
  peso(v){const[k,x]=v.split(':'),i=S.dia;dia(i).peso[k]=Math.max(0,pesoDe(i,k)+ +x);crono?pintaExtra():render()},
  troca(k){const i=S.dia,o=exDe(i,k)[0],a=nomeEx(i,k);if(crono)crono.p=true;folha(`<h2>Trocar exercício</h2><p>Mesmas séries, reps e descanso. Vale só para hoje.</p><div class="opcoes">${[o,...ALT[o]].map((n,z)=>`<button data-a="trocaja" data-v="${k}:${z}" aria-pressed="${n===a}"><b>${n}</b>${z?'':'O do seu plano'}</button>`).join('')}</div><button class="cta sec" data-a="fecha">Voltar</button>`)},
  trocaja(v){const[k,z]=v.split(':'),D=dia(S.dia),o=exDe(S.dia,k)[0];if(+z)D.troca[k]=ALT[o][z-1];else delete D.troca[k];delete D.peso[k];fecharFolha()},
+ editar(id){fimDesc();id==='gym'?folhaCargas(''):folhaEditar(noite(S.dia).find(b=>b.id===id))},
+ salvaed(){lerRes();const{b,v,t}=pend,D=dia(S.dia),i=S.dia;
+  if(b.rec){const r=simDe(i,b.r);if((r?.v||0)!==(v||0)){if(r){S.apag={...S.apag,[r.id]:Date.now()};S.rec=S.rec.filter(q=>q!==r)}if(v)S.rec.push({i,t:b.r,v})}}
+  else{if(v)D.vals[b.r]=v;else delete D.vals[b.r];if(b.r==='cor')D.tempo=t||0;D.res[b.id]={...D.res[b.id],v:v||0,t:b.r==='cor'?t||0:0,e:D.res[b.id]?.e||null}}
+  fecharFolha();avisar('Treino corrigido.')},
+ desfaz(){lerRes();pergunta('Marcar como não feito?','O número deste treino sai do dia. Os outros treinos ficam como estão.','Voltar','voltaed','Marcar como não feito','desfazja')},voltaed(){folhaEditar(pend.b,pend)},
+ desfazja(){const{b}=pend,D=dia(S.dia),r=b.rec&&simDe(S.dia,b.r);delete D.feito[b.id];delete D.res[b.id];
+  if(r){S.apag={...S.apag,[r.id]:Date.now()};S.rec=S.rec.filter(q=>q!==r)}else if(b.r&&!b.rec){delete D.vals[b.r];if(b.r==='cor'){D.tempo=0;delete D.tiros}}
+  if(D.status&&!b.op)D.status='Parcial';fecharFolha();avisar('Marcado como não feito.')},
  cargas(v){if(v==='dia')lerDia();fimDesc();folhaCargas(v)},voltacg(){pend.cg==='dia'?folhaDia():fecharFolha()},
  salvacg(){const D=dia(S.dia),d=pend.cg==='dia';document.querySelectorAll('[data-cg]').forEach(e=>{const q=e.dataset.cg,v=Math.max(0,+e.value||0);if(v){D.carga[q]=v;D.sets[q]=true}else if(D.sets[q])D.carga[q]=0;delete D.peso[q.split('-')[0]]});
   if(d){if(seriesFeitas(S.dia)>=seriesDe(S.dia))rasc.feito.gym=true;if(!rasc.fixo)rasc.status=statusAuto();guardar();folhaDia()}else fecharFolha();avisar('Cargas salvas.')},
  ritmo(k){const x=exDe(S.dia,k);abrirTimer({k:'cad',n:x[0],ex:x[0],i:+k,v:maior(x[2]),dica:x[5]})},
  mais15(){desc.r+=15;desc.tot+=15;pintaDesc();midiaMostra()},pulardesc(){fimDesc()},
  /* timer */
- comecar(v){v==='gym'?abrirTimer({id:'gym',k:'gym',n:gymDe(S.dia).n}):A.bloco(v)},
+ comecar(v){if(!crono)$('camada').innerHTML='';v==='gym'?abrirTimer({id:'gym',k:'gym',n:gymDe(S.dia).n}):A.bloco(v)},
  bloco(v){const b=noite(S.dia).find(x=>x.id===v);b.k==='emom'?folhaEmom(b):abrirTimer(b)},
  emt(v){const b=pend;S.emom[b.id]=Math.min(50,Math.max(10,(S.emom[b.id]||b.at)+ +v));folhaEmom(b)},emgo(){const b=pend;$('camada').innerHTML='';abrirTimer(b)},
  voz(v){if(v!==0){P.voz=!P.voz;guardarPref()}$('tVoz').setAttribute('aria-pressed',P.voz);$('tVoz').setAttribute('aria-label',P.voz?'Desligar a voz':'Ligar a voz');if(!P.voz)window.speechSynthesis?.cancel()},
@@ -199,7 +212,7 @@ const A={
  /* anotar */
  menos(v){A.mais(v.replace(':',':-'))},mais(v){const[id,p]=v.split(':'),i=$(id);i.value=Math.max(0,(+i.value||0)+ +p);if($('rRit')){lerRes();$('rRit').textContent=ritmoKm(pend.v,pend.t)}},
  rpe(v){lerRes();pend.e=+v;folhaResultado(pend.b,{v:pend.v,t:pend.t,e:pend.e})},
- salvares(){lerRes();const{b,v,t,e}=pend,D=dia(S.dia),a=D.res[b.id]||{};let m='Anotado.';
+ salvares(){lerRes();const{b,v,t,e}=pend,D=dia(S.dia),a=D.res[b.id]||{v:D.vals[b.r],t:D.tempo};let m='Anotado.';
   if(b.rec){if(v){const r=recorde(b.r);S.rec.push({i:S.dia,t:b.r,v});m=v>r?`Recorde novo: ${num(v)}. Antes era ${num(r)}.`:'Simulado registrado.'}}
   else if(b.r){D.vals[b.r]=Math.max(0,(D.vals[b.r]||0)+(v||0)-(a.v||0));if(!D.vals[b.r])delete D.vals[b.r];if(b.r==='cor')D.tempo=Math.round(Math.max(0,D.tempo+(t||0)-(a.t||0))*10)/10}
   D.res[b.id]={v:v||0,t:t||0,e:e||null};fecharFolha();avisar(m)},
