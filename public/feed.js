@@ -38,13 +38,29 @@ function vGym(){
  ${edg?'<p class="g-ed">Treino já feito. Mude o peso e as séries com aquele peso mudam junto. Toque numa série para desmarcar.</p>':''}${g.x.map((x,k)=>{const n=nomeEx(i,k),tr=D.troca[k],p=pesoDe(i,k),u=ultimaCarga(n,i),ok=[...Array(x[1]).keys()].every(s=>D.sets[k+'-'+s]);
   return `<section class="f-card g-ex ${ok?'ok':''}"><div class="g-top"><h3>${esc(n)}</h3><button data-a="troca" data-v="${k}">Trocar</button></div><p class="g-pr"><b>${x[1]} x ${x[2]}</b> descanso ${x[3]}</p><p class="g-de">${execDe(i,k)}</p>
   ${!tr&&EXE[x[0]][1]?`<button class="ritmo" data-a="ritmo" data-v="${k}"><b>${EXE[x[0]][1]}</b><span>${lerCad(x[0])}</span><i>Ritmo</i></button>`:''}
-  ${usaCarga(i,k)?`<div class="g-kg"><label for="kg_${k}">${CORPO.test(n)?'Lastro':'Carga'}, em kg<small>${u?'Última vez: '+kg(u):'Primeira vez'}</small></label><button data-a="peso" data-v="${k}:-2.5" aria-label="Menos 2,5 kg">−</button><input id="kg_${k}" data-kg="${k}" type="number" inputmode="decimal" min="0" step="0.5" value="${p||''}" placeholder="0"><button data-a="peso" data-v="${k}:2.5" aria-label="Mais 2,5 kg">+</button></div>`:''}
+  ${usaCarga(i,k)?`<div class="g-kg"><label for="kg_${k}">${CORPO.test(n)?'Lastro':'Carga total'}, em kg<small>${comoConta(n)}</small><small>${u?'Última vez: '+kg(u):'Primeira vez'}</small></label><button data-a="peso" data-v="${k}:-2.5" aria-label="Menos 2,5 kg">−</button><input id="kg_${k}" data-kg="${k}" type="number" inputmode="decimal" min="0" step="0.5" value="${p||''}" placeholder="0"><button data-a="peso" data-v="${k}:2.5" aria-label="Mais 2,5 kg">+</button></div>`:''}
   <div class="sets">${[...Array(x[1]).keys()].map(s=>{const q=k+'-'+s;return `<button data-a="set" data-v="${q}" aria-pressed="${!!D.sets[q]}" aria-label="Série ${s+1} de ${esc(n)}">${s+1}${D.sets[q]&&D.carga[q]?`<small>${num(D.carga[q])} kg</small>`:''}</button>`}).join('')}</div>${usaCarga(i,k)&&[...Array(x[1]).keys()].some(s=>D.sets[k+'-'+s])?`<button class="g-cor" data-a="cargas" data-v="${k}">Carga diferente em cada série</button>`:''}</section>`}).join('')}${edg?'<div class="g-fim"><button class="cta" data-a="sairgym">Salvar e voltar</button></div>':''}`}
 
+/* aviso de domingo: fica na tela inicial até marcar que a semana foi revisada */
+const semRevisar=()=>{const w=Math.floor((hojeReal()+1)/7)-1;return w>=0&&w<40&&P.rev<w?w:-1};
+const cartaRev=()=>{const w=semRevisar();return w<0?'':`<section class="f-card f-nuv"><h3>Hora de revisar a semana ${w+1}</h3><p>Copie o resumo e cole na conversa com o Claude para ajustar a próxima semana.</p><div><button class="f-pri" data-a="copiarsem" data-v="${w}">Copiar resumo</button><button class="f-sec" data-a="revisei" data-v="${w}">Já revisei</button></div></section>`};
+/* a semana em texto: cargas, corridas, esforço, lombar e observações */
+function resumoSemana(w){
+ const L=[`Revisão do treino TAF, semana ${w+1}, ${dm(w*7)} a ${dm(w*7+6)}.`,'Cargas em kg, sempre o total. Esforço de 1 a 10. Lombar de 0 a 10.'];
+ for(let i=w*7;i<w*7+7&&i<=S.hoje;i++){const D=S.dias[i],g=gymDe(i),es=e=>e?', esforço '+e:'';
+  if(!D||JSON.stringify(semM(D))===VAZIO){L.push('',`${DIAS[i%7]}, ${dm(i)}: sem registro.`);continue}
+  L.push('',`${DIAS[i%7]}, ${dm(i)}: ${D.status||'ainda aberto'}. ${lomb(D)}${D.antes!=null?', antes do treino '+D.antes:''}.`);
+  if(g){L.push(`- ${g.n}: ${seriesFeitas(i)} de ${seriesDe(i)} séries${es(D.res.gym?.e)}`);
+   g.x.forEach((x,k)=>{const f=doEx(i,k).filter(q=>D.sets[q]),n=nomeEx(i,k),c=f.map(q=>D.carga[q]||0);L.push(`  ${n}: ${!f.length?'não feito':(f.length<x[1]?f.length+' de '+x[1]+' séries, ':'')+(!usaCarga(i,k)?'feito':c.some(Boolean)?c.map(num).join(' / '):CORPO.test(n)?'peso do corpo':'sem carga anotada')}`)})}
+  noite(i).forEach(b=>{const r=D.res[b.id]||{},cor=b.r==='cor',v=b.rec?simDe(i,b.r)?.v:r.v||(b.r&&D.feito[b.id]?D.vals[b.r]:0),t=cor&&!b.rec?r.t||D.tempo:0;
+   if(!D.feito[b.id]&&b.op&&!v)return;
+   L.push(`- ${b.n}: ${D.parou[b.id]==='lombar'?'parou pela lombar':D.feito[b.id]?'feito':D.parou[b.id]?'interrompido':'não feito'}${v?', '+num(v)+(cor?' m':' reps'):''}${v&&t?` em ${num(t)} min, ${mmss(Math.round(t*60/(v/1000)))} por km`:''}${es(r.e)}${b.tm&&D.tiros?', tiros '+D.tiros.t.map(mmss).join(' / '):''}`)});
+  if(D.obs)L.push('- Observação: '+D.obs)}
+ return L.join('\n')}
 V.hoje=()=>{
  if(S.gym)return vGym();
  const i=S.dia,o=ordens(i),a=atualDe(i),c=contagem(),D=S.dias[i]||novoDia(),h=fechados().filter(([x])=>x<i).sort((x,y)=>y[0]-x[0]),u=ultimaDor(i);
- return `${cabF(i===hojeReal()?'Hoje':DIAS[i%7]+', '+dm(i))}
+ return `${cabF(i===hojeReal()?'Hoje':DIAS[i%7]+', '+dm(i))}${i===S.hoje?cartaRev():''}
  <section class="f-card f-agora">${a?`<header>${ico(a.tipo)}<div><h2>${a.n}</h2><p>${a.q}</p></div></header>${stats(a.st)}
   <button class="f-pri g" data-a="comecar" data-v="${a.id}">${a.meio?'Continuar':'Iniciar'}</button>${a.id==='gym'?'<button class="f-sec" data-a="gym">Ver exercícios e cargas</button>':''}`:`<h2>${D.status?'Dia fechado':'Treinos do dia feitos'}</h2><p class="f-obs">${D.status?D.status+'. '+lomb(D)+'.':'Falta anotar como a lombar respondeu.'}</p><button class="f-pri g" data-a="fechar">${D.status?'Editar o dia':'Fechar o dia'}</button>`}
   <div class="f-lomb"><p><b>Lombar agora</b>${u!=null?'Último registro: '+u:'Toque para marcar'}</p>${linhaDor('antes',D.antes)}${caixaDor(D.dor??D.antes,i)}</div></section>
